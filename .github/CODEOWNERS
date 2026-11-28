@@ -1,0 +1,18 @@
+# Code owner wajib menyetujui PR yang menyentuh path miliknya (ruleset branch main).
+# Baris paling bawah yang cocok menang.
+#
+# TODO: anggota lain belum menjadi collaborator. Setelah username GitHub mereka
+# diketahui dan undangan diterima, tambahkan per modul, misalnya:
+#   /app/Modules/Catalog/    @ZaganJade @<vito>
+#   /app/Modules/Checkout/   @ZaganJade @<faza>
+#   /app/Modules/Payment/    @ZaganJade @<sukma>
+#   /app/Modules/Order/      @ZaganJade @<fernandito>
+
+# Default: tech lead
+*                       @ZaganJade
+
+# Dokumen perencanaan, aturan repo, dan guideline agen: hanya tech lead
+/_bmad-output/          @ZaganJade
+/AGENTS.md              @ZaganJade
+/CLAUDE.md              @ZaganJade
+/.github/               @ZaganJade
