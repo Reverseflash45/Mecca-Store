@@ -1,0 +1,24 @@
+# Tooling lokal agen/BMAD (diinstal per mesin, bukan bagian project)
+.agents/
+.bmad/
+_bmad/
+.claude/
+.sharrowkin/*
+!.sharrowkin/scripts/
+.sharrowkin/scripts/archive/
+__pycache__/
+
+# Draft, materi presentasi, dan arsip lama (bukan acuan implementasi)
+docs/archive/
+Deaft FSD Danis Butik Marketplace.docx
+fsd_extracted.txt
+Narasi Video Presentasi UTS.md
+Peta_Empati_Mecca_Store*.*
+download (*).jpeg
+design.figcraft
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

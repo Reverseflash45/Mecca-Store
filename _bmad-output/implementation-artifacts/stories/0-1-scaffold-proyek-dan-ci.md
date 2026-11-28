@@ -1,0 +1,67 @@
+---
+id: "0-1"
+title: "Scaffold Proyek dan CI"
+status: ready-for-dev
+readiness: ready
+priority: Must
+estimate: 2 SP
+sprint: "7"
+assignee: "Alan — Tech Lead & Platform"
+depends_on: []
+inputDocuments:
+  - _bmad-output/planning-artifacts/epics.md
+  - _bmad-output/planning-artifacts/prds/prd-Mecca-Store-Marketplace-2026-11-25/prd.md
+  - _bmad-output/planning-artifacts/architecture/architecture-Mecca-Store-Marketplace-2026-11-25/ARCHITECTURE-SPINE.md
+---
+
+# Story 0.1 — Scaffold Proyek dan CI
+
+| Meta | Nilai |
+|---|---|
+| Status | Ready for Dev |
+| Epic | Epic 0 — Fondasi Proyek |
+| Sprint | 7 |
+| Estimasi | 2 SP |
+| PIC | Alan — Tech Lead & Platform |
+| Desainer Figma (reviewer UI) | Sukma (design system T-06, komponen T-07) |
+| Bergantung pada | — |
+
+## Story
+
+As a anggota tim developer,
+I want satu kerangka aplikasi, struktur modul, tema maroon, dan CI yang sama,
+So that lima orang dapat bekerja paralel tanpa konflik struktur.
+
+## Acceptance Criteria
+
+1. **AC-S.1** Repo berisi aplikasi Laravel 13 dari starter kit React (Inertia 3, React 19, TypeScript, Tailwind 4, shadcn/ui), PHP 8.4, MySQL 8.4; `php artisan migrate --seed` berjalan bersih dari nol (AD-8).
+2. **AC-S.2** Kerangka `app/Modules/<Modul>/{Domain,Actions,Contracts,Infrastructure,Http,Jobs,Listeners}` untuk 14 modul dan `resources/js/pages/{storefront,admin}` tersedia sesuai Structural Seed (AD-9).
+3. **AC-S.3** CI menjalankan Pest, lint PHP/TS, dan audit dependency pada setiap push; build gagal bila test gagal (AD-13, SEC-14).
+4. **AC-S.4** Identitas visual maroon (token warna Tailwind) dan layout storefront/admin mobile-first tersedia untuk dipakai semua story UI (NFR-01, UI-01..11).
+
+## Tasks
+
+- [ ] `laravel new` dengan starter kit React, set PHP 8.4/MySQL 8.4 di `.env.example`
+- [ ] Buat folder 14 modul + `resources/js/pages/{storefront,admin}` + `resources/js/types`
+- [ ] Token warna maroon, tipografi, radius, spacing diambil dari design system Figma (Notion T-06) dan komponen inti dari spesifikasi T-07; layout storefront/admin mobile-first
+- [ ] Workflow CI: Pest, Pint, ESLint/tsc, `composer audit`, `npm audit`
+- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+
+## Dev Notes
+
+- Sumber visual: design system Figma (Notion T-05..T-07, Sukma) dan prototipe storefront desktop/mobile (T-08, T-09). Jangan membuat token sendiri.
+- Story fondasi tanpa PBI sumber; diturunkan dari spine AD-8 (stack), AD-9 (struktur modul), AD-13 (testing) dan UI-01..11 (tema).
+- Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
+- Nilai kebijakan dibaca dari `Settings::get()` dengan key PRD §12A, bukan literal.
+
+## Definition of Ready
+
+- [x] DoR PASS 2026-11-28 (gate `../../planning-artifacts/implementation-readiness.md`); dependensi di atas selesai atau berada lebih awal di sprint yang sama.
+
+## Definition of Done (FSD 4.7)
+
+- [ ] Semua AC lolos; test Pest hijau di CI.
+- [ ] Transisi status invalid ditolak server-side; operasi kritis atomic (BRULE-28/29, AC-17).
+- [ ] Layar usable di smartphone, state loading/empty/error/success (NFR-01, UI-01..11).
+- [ ] Perubahan kritis masuk activity log (BRULE-26).
+- [ ] Migration + seed bersih dari nol; code review oleh anggota lain lolos.
