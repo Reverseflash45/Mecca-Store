@@ -13,7 +13,7 @@ Folder ini adalah `project_knowledge` BMAD: titik masuk untuk anggota tim. Dokum
 | Requirement dan nilai kebijakan (fixture §12A) | [prd.md](../_bmad-output/planning-artifacts/prds/prd-Mecca-Store-Marketplace-2026-11-25/prd.md) |
 | Aturan arsitektur (stack, modul, kontrak) | [ARCHITECTURE-SPINE.md](../_bmad-output/planning-artifacts/architecture/architecture-Mecca-Store-Marketplace-2026-11-25/ARCHITECTURE-SPINE.md) dan [architecture.md](../_bmad-output/planning-artifacts/architecture/architecture-Mecca-Store-Marketplace-2026-11-25/architecture.md) |
 | Status kesiapan implementasi | [implementation-readiness.md](../_bmad-output/planning-artifacts/implementation-readiness.md) |
-| Sumber kebenaran bisnis | `FSD_Kelompok4.pdf` (ekstraksi `fsd_extracted.txt`) di root |
+| Sumber kebenaran bisnis | [FSD_Kelompok4.pdf](../FSD_Kelompok4.pdf) di root |
 
 ## Stack
 
