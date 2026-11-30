@@ -22,3 +22,25 @@ design.figcraft
 Thumbs.db
 .vscode/
 .idea/
+
+# Laravel (starter kit)
+/.phpunit.cache
+/.phpunit.result.cache
+/bootstrap/ssr
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+/vendor
+.env
+.env.backup
+.env.production
+npm-debug.log
+yarn-error.log
+/auth.json

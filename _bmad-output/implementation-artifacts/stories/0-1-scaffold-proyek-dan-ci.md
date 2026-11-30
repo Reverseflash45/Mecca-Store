@@ -1,8 +1,9 @@
 ---
 id: "0-1"
 title: "Scaffold Proyek dan CI"
-status: ready-for-dev
+status: in-progress
 readiness: ready
+baseline_commit: "2ba305cbf8c86193d4f9f73cb10f1ed4fcaf6891"
 priority: Must
 estimate: 2 SP
 sprint: "7"
@@ -18,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | In Progress |
 | Epic | Epic 0 — Fondasi Proyek |
 | Sprint | 7 |
 | Estimasi | 2 SP |
@@ -41,11 +42,11 @@ So that lima orang dapat bekerja paralel tanpa konflik struktur.
 
 ## Tasks
 
-- [ ] `laravel new` dengan starter kit React, set PHP 8.4/MySQL 8.4 di `.env.example`
-- [ ] Buat folder 14 modul + `resources/js/pages/{storefront,admin}` + `resources/js/types`
+- [x] `laravel new` dengan starter kit React, set PHP 8.4/MySQL 8.4 di `.env.example`
+- [x] Buat folder 14 modul + `resources/js/pages/{storefront,admin}` + `resources/js/types`
 - [ ] Token warna maroon, tipografi, radius, spacing diambil dari design system Figma (Notion T-06) dan komponen inti dari spesifikasi T-07; layout storefront/admin mobile-first
-- [ ] Workflow CI: Pest, Pint, ESLint/tsc, `composer audit`, `npm audit`
-- [ ] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
+- [x] Workflow CI: Pest, Pint, ESLint/tsc, `composer audit`, `npm audit`
+- [x] Feature test Pest per AC (`assertInertia` untuk halaman) (AD-13)
 
 ## Dev Notes
 
@@ -53,6 +54,7 @@ So that lima orang dapat bekerja paralel tanpa konflik struktur.
 - Story fondasi tanpa PBI sumber; diturunkan dari spine AD-8 (stack), AD-9 (struktur modul), AD-13 (testing) dan UI-01..11 (tema).
 - Aturan mengikat: spine AD-1..AD-14 (stack AD-8, struktur modul AD-9, uang integer AD-10, port AD-11, event AD-12, kontrak progresif AD-14). Kontrak dan event: `architecture.md`.
 - Nilai kebijakan dibaca dari `Settings::get()` dengan key PRD §12A, bukan literal.
+- Token maroon di `resources/css/app.css` (`--color-maroon`) adalah PLACEHOLDER setara #800000, bukan nilai Figma T-06. Ganti sebelum story pindah ke `review`. Gate ESLint diganti `vp check` (lint + format bawaan starter kit).
 
 ## Definition of Ready
 
