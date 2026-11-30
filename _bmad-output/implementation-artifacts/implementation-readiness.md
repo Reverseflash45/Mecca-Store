@@ -14,10 +14,10 @@ Semantic findings: [planning gate](../planning-artifacts/implementation-readines
 | Epic 0 + PBI-01..16 + PBI-18, no PBI-17 | PASS | [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18] |
 | Story files == epics.md stories | PASS | 57 in epics / 57 files |
 | Sprint-status keys == story files | PASS | 57 statuses |
-| Status sync 0.1 | PASS | ready-for-dev |
+| Status sync 0.1 | PASS | in-progress |
 | AC parity 0.1 | PASS | 4 AC |
 | Assignee 0.1 | PASS | Alan |
-| Honest readiness 0.1 | PASS | ready-for-dev |
+| Honest readiness 0.1 | PASS | in-progress |
 | Status sync 1.1 | PASS | ready-for-dev |
 | AC parity 1.1 | PASS | 4 AC |
 | Assignee 1.1 | PASS | Sukma |
