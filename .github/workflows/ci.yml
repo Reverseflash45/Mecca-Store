@@ -68,5 +68,8 @@ jobs:
           composer audit
           npm audit --audit-level=high
 
+      - name: Build frontend (generates Wayfinder routes used by tsc)
+        run: npm run build
+
       - name: Lint, types, and Pest tests
         run: composer ci:check
