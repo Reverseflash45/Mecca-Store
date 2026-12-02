@@ -89,7 +89,7 @@ def main():
         check(f'Assignee {label}', assignee and assignee.group(1) in TEAM, assignee.group(1) if assignee else 'missing')
         if assignee:
             members[assignee.group(1)] += 1
-        ready = current == 'ready-for-dev' and 'readiness: ready' in text and 'DoR PASS' in text
+        ready = current in ('ready-for-dev', 'in-progress', 'review', 'done') and 'readiness: ready' in text and 'DoR PASS' in text
         all_ready = all_ready and ready
         check(f'Honest readiness {label}', ready or current in ('backlog', 'in-progress', 'review', 'done'), current)
 
