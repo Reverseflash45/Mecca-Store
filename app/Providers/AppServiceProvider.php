@@ -6,6 +6,8 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
+use App\Modules\Analytics\Contracts\KpiReadModel;
+use App\Modules\Analytics\Infrastructure\LiveKpiQuery;
 use App\Modules\Customer\Contracts\AgentDirectory;
 use App\Modules\Customer\Contracts\AgentOrderRules;
 use App\Modules\Customer\Domain\CustomerAddress;
@@ -53,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(Settings::class, DatabaseSettings::class);
+        $this->app->bind(KpiReadModel::class, LiveKpiQuery::class);
         $this->app->bind(EmailPort::class, MailerEmailSender::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
