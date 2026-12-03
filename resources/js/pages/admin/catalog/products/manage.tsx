@@ -8,6 +8,7 @@ import type {
     CatalogStatus,
     CategoryStatusOption,
     Product,
+    ProductMedia,
     ProductVariant,
 } from '@/types/catalog';
 
@@ -34,15 +35,21 @@ const rupiah = new Intl.NumberFormat('id-ID');
 export default function ManageProduct({
     product,
     variants,
+    media,
     statuses,
 }: {
     product: Product;
     variants: ProductVariant[];
+    media: ProductMedia[];
     statuses: CategoryStatusOption[];
 }) {
     const [editing, setEditing] = useState<ProductVariant | null>(null);
     const { data, setData, post, put, processing, errors, reset } =
         useForm<VariantForm>(emptyForm);
+    const mediaForm = useForm<{ file: File | null; alt_text: string }>({
+        file: null,
+        alt_text: '',
+    });
 
     const startEdit = (variant: ProductVariant) => {
         setEditing(variant);
@@ -74,6 +81,43 @@ export default function ManageProduct({
         post(`/admin/products/${product.id}/variants`, {
             onSuccess: () => reset(),
         });
+    };
+
+    const uploadMedia = (event: React.FormEvent) => {
+        event.preventDefault();
+        mediaForm.post(`/admin/products/${product.id}/media`, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => mediaForm.reset(),
+        });
+    };
+
+    const moveMedia = (index: number, direction: -1 | 1) => {
+        const next = [...media];
+        const target = index + direction;
+        const current = next[index];
+        const other = next[target];
+
+        if (!current || !other) {
+            return;
+        }
+
+        next[index] = other;
+        next[target] = current;
+
+        router.patch(
+            `/admin/products/${product.id}/media/reorder`,
+            { ids: next.map((item) => item.id) },
+            { preserveScroll: true },
+        );
+    };
+
+    const deleteMedia = (item: ProductMedia) => {
+        if (window.confirm('Hapus media ini?')) {
+            router.delete(`/admin/products/${product.id}/media/${item.id}`, {
+                preserveScroll: true,
+            });
+        }
     };
 
     const deactivate = (variant: ProductVariant) => {
@@ -151,6 +195,114 @@ export default function ManageProduct({
                         ))}
                     </ul>
                 )}
+
+                <section className="space-y-3 rounded-xl border bg-card p-4">
+                    <h2 className="font-medium">Media produk</h2>
+                    <p className="text-xs text-muted-foreground">
+                        JPEG, PNG, atau WebP. Maksimal 5 MB per file. Urutan
+                        pertama menjadi gambar utama.
+                    </p>
+
+                    {media.length === 0 ? (
+                        <p className="text-sm text-muted-foreground">
+                            Belum ada media.
+                        </p>
+                    ) : (
+                        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            {media.map((item, index) => (
+                                <li
+                                    key={item.id}
+                                    className="overflow-hidden rounded-lg border"
+                                >
+                                    <img
+                                        src={item.url}
+                                        alt={item.alt_text ?? product.name}
+                                        className="aspect-square w-full object-cover"
+                                    />
+                                    <div className="space-y-1 p-2">
+                                        <p className="truncate text-xs text-muted-foreground">
+                                            {item.alt_text ?? 'Tanpa alt text'}
+                                        </p>
+                                        <div className="flex flex-wrap gap-1">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                disabled={index === 0}
+                                                onClick={() =>
+                                                    moveMedia(index, -1)
+                                                }
+                                            >
+                                                Naik
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                disabled={
+                                                    index === media.length - 1
+                                                }
+                                                onClick={() =>
+                                                    moveMedia(index, 1)
+                                                }
+                                            >
+                                                Turun
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                onClick={() =>
+                                                    deleteMedia(item)
+                                                }
+                                            >
+                                                Hapus
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+
+                    <form
+                        onSubmit={uploadMedia}
+                        className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]"
+                    >
+                        <Input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(event) =>
+                                mediaForm.setData(
+                                    'file',
+                                    event.target.files?.[0] ?? null,
+                                )
+                            }
+                            required
+                        />
+                        <Input
+                            value={mediaForm.data.alt_text}
+                            onChange={(event) =>
+                                mediaForm.setData(
+                                    'alt_text',
+                                    event.target.value,
+                                )
+                            }
+                            placeholder="Alt text (opsional)"
+                            maxLength={160}
+                        />
+                        <Button
+                            type="submit"
+                            disabled={
+                                mediaForm.processing || !mediaForm.data.file
+                            }
+                        >
+                            Unggah
+                        </Button>
+                        <InputError message={mediaForm.errors.file} />
+                        <InputError message={mediaForm.errors.alt_text} />
+                    </form>
+                </section>
 
                 <form
                     onSubmit={submit}

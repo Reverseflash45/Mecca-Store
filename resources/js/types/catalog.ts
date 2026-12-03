@@ -42,3 +42,12 @@ export type ProductVariant = {
     status: CatalogStatus;
     status_label: string;
 };
+
+export type ProductMedia = {
+    id: number;
+    product_id: number;
+    path: string;
+    url: string;
+    alt_text: string | null;
+    sort_order: number;
+};

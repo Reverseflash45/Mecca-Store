@@ -11,6 +11,7 @@ use App\Modules\Catalog\Domain\Product;
 use App\Modules\Catalog\Domain\ProductVariant;
 use App\Modules\Catalog\Http\Requests\StoreProductVariantRequest;
 use App\Modules\Catalog\Http\Requests\UpdateProductVariantRequest;
+use App\Modules\Catalog\Http\Resources\ProductMediaResource;
 use App\Modules\Catalog\Http\Resources\ProductResource;
 use App\Modules\Catalog\Http\Resources\ProductVariantResource;
 use Illuminate\Http\RedirectResponse;
@@ -24,6 +25,7 @@ class ProductVariantController extends Controller
         return Inertia::render('admin/catalog/products/manage', [
             'product' => (new ProductResource($product->load('category')))->resolve(),
             'variants' => ProductVariantResource::collection($product->variants()->get())->resolve(),
+            'media' => ProductMediaResource::collection($product->media()->get())->resolve(),
             'statuses' => $this->statuses(),
         ]);
     }
