@@ -45,3 +45,4 @@ Route::middleware(['auth', 'verified'])->group(function () {
 require __DIR__.'/settings.php';
 require __DIR__.'/customer.php';
 require __DIR__.'/order.php';
+require __DIR__.'/pricing.php';
