@@ -30,3 +30,15 @@ export type Product = {
     status: CatalogStatus;
     status_label: string;
 };
+
+export type ProductVariant = {
+    id: number;
+    product_id: number;
+    sku: string;
+    size: string | null;
+    color: string | null;
+    weight_gram: number;
+    price_retail: number;
+    status: CatalogStatus;
+    status_label: string;
+};
