@@ -31,7 +31,7 @@ class AgentProfileResource extends JsonResource
             'min_order_qty' => $this->min_order_qty,
             'effective_from' => $this->effective_from?->setTimezone('Asia/Jakarta')->format('Y-m-d'),
             'status_reason' => $this->status_reason,
-            'applied_at_display' => $this->created_at->setTimezone('Asia/Jakarta')->translatedFormat('d M Y'),
+            'applied_at_display' => $this->created_at->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y'),
         ];
     }
 }
