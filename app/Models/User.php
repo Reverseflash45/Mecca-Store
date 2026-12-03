@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Modules\Identity\Domain\Enums\UserRole;
+use App\Modules\Identity\Domain\Enums\UserStatus;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -20,6 +22,10 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
+ * @property UserRole $role
+ * @property UserStatus $status
+ * @property int $failed_login_attempts
+ * @property Carbon|null $locked_until
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property Carbon|null $two_factor_confirmed_at
@@ -35,6 +41,17 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
+     * The model's default values for attributes.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'customer',
+        'status' => 'active',
+        'failed_login_attempts' => 0,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -45,6 +62,24 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'role' => UserRole::class,
+            'status' => UserStatus::class,
+            'failed_login_attempts' => 'integer',
+            'locked_until' => 'datetime',
         ];
+    }
+
+    public function isCurrentlyLocked(): bool
+    {
+        if ($this->status === UserStatus::Locked) {
+            return true;
+        }
+
+        return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    public function canAuthenticate(): bool
+    {
+        return $this->status === UserStatus::Active && ! $this->isCurrentlyLocked();
     }
 }

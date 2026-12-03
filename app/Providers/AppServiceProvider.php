@@ -2,9 +2,16 @@
 
 namespace App\Providers;
 
+use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Administration\Contracts\Settings;
+use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
+use App\Modules\Administration\Infrastructure\DatabaseSettings;
+use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,7 +22,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(Settings::class, DatabaseSettings::class);
+        $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
     }
 
     /**
@@ -24,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
     }
 
     /**
@@ -37,14 +46,15 @@ class AppServiceProvider extends ServiceProvider
             app()->isProduction(),
         );
 
-        Password::defaults(fn (): ?Password => app()->isProduction()
-            ? Password::min(12)
-                ->mixedCase()
-                ->letters()
-                ->numbers()
-                ->symbols()
-                ->uncompromised()
-            : null,
+        Password::defaults(
+            fn (): ?Password => app()->isProduction()
+                ? Password::min(12)
+                    ->mixedCase()
+                    ->letters()
+                    ->numbers()
+                    ->symbols()
+                    ->uncompromised()
+                : null,
         );
     }
 }
