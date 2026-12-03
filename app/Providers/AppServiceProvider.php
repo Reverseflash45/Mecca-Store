@@ -2,10 +2,14 @@
 
 namespace App\Providers;
 
+use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Order\Actions\ApplyOrderTransition;
+use App\Modules\Order\Actions\CancelOrder;
+use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Contracts\OrderTransitions;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -21,7 +25,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(AuditLog::class, DatabaseAuditLog::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
+        $this->app->bind(OrderCancellations::class, CancelOrder::class);
     }
 
     /**
