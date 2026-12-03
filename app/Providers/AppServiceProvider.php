@@ -7,6 +7,8 @@ use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Inventory\Contracts\StockAvailability;
+use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Infrastructure\MailerEmailSender;
 use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
@@ -19,6 +21,8 @@ use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
+use App\Modules\Pricing\Contracts\AgentPriceQuote;
+use App\Modules\Pricing\Infrastructure\NoAgentPriceQuote;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +42,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(EmailPort::class, MailerEmailSender::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
+        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
+        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
     }
 
     /**
