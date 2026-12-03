@@ -34,11 +34,11 @@ final class RevokeAuthSessionOnLogout
 
         $this->auditLog->record(
             actorId: $event->user->id,
-            actorRole: $event->user->role?->value,
+            actorRole: $event->user->role->value,
             action: 'auth.logged_out',
             objectType: 'user',
             objectId: (string) $event->user->id,
-            ipAddress: request()?->ip(),
+            ipAddress: request()->ip(),
         );
     }
 }

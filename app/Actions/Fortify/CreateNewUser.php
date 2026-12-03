@@ -19,6 +19,6 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        return $this->registerCustomer->execute($input, request()?->ip());
+        return $this->registerCustomer->execute($input, request()->ip());
     }
 }
