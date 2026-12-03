@@ -14,7 +14,23 @@ Penomoran sprint melanjutkan papan Notion "Papan Proyek Mecca Store": Sprint 1�
 | A4 | Sukma | Auth, Payment, Fulfillment, retur & refund, read model analytics |
 | A5 | Fernandito | Profil, detail produk, Order, HPP & profit, Agen, dashboard |
 
-Aturan kerja: satu branch per story (`story/<key>`), PR di-review minimal satu anggota lain; PR yang menyentuh UI wajib di-review desainer Figma FR terkait (kolom "Reviewer UI", dari PIC Notion Sprint 6; bila sama dengan PIC, minta reviewer lain), merge hanya bila CI hijau. Story dikerjakan sesuai urutan di tabel; story yang bergantung pada story lain di sprint yang sama dimulai setelah dependensinya merge.
+## Cara kerja paralel
+
+- Setiap PIC mulai dari antrian di bawah. Panah menunjukkan prioritas kerja PIC. Nomor pada tabel detail adalah indeks. Kolom **Bergantung pada** menunjukkan syarat saat menggabungkan perubahan dan menguji alur lengkap. PIC dapat lebih dulu mengerjakan bagian yang mandiri, seperti tampilan dengan fixture props Inertia, aturan domain dengan unit test, atau listener dengan fixture event.
+- Di awal sprint, PIC penyedia membagikan kontrak yang sudah ditetapkan, bentuk data atau contoh payload, serta tautan draft PR jika tersedia. PIC konsumen memakai fixture, test double, atau implementasi default yang tercatat dalam [arsitektur proyek](../planning-artifacts/architecture/architecture-Mecca-Store-Marketplace-2026-11-25/architecture.md#implementasi-default-ad-14). PIC penyedia dan konsumen menyepakati satu penulis untuk setiap migrasi, kontrak, event dan entri bersama, misalnya route atau service provider. Ikuti kepemilikan modul pada AD-9.
+- Jika ada hambatan, catat ID story, bagian yang masih tertahan, hasil yang dibutuhkan, dan PIC penyedianya pada draft PR atau kartu story yang sudah dipakai tim. Kerjakan bagian mandiri dari story itu atau lanjutkan ke item berikutnya di antrian. Integrasikan begitu hasil dari penyedia siap.
+- Saat integrasi, jalankan Feature test dengan wiring dan database aplikasi serta driver `mock` resmi untuk provider eksternal. Satu branch per story (`story/<key>`), minimal satu reviewer dari anggota lain, dan review desainer Figma untuk PR UI sesuai kolom **Reviewer UI**. Jika desainer juga PIC, libatkan reviewer lain. Merge setelah dependensi integrasi tersedia di branch target dan CI hijau.
+
+## Antrian kerja per PIC
+
+| Sprint | Alan | Vito | Faza | Sukma | Fernandito |
+|---|---|---|---|---|---|
+| 7 | 0.1 → 18.1 → 18.2 | 2.1 → 2.2 | 2.3 → 3.1 → 3.2 | 1.1 → 1.2 | 1.3 → 2.4 |
+| 8 | 5.2 → 6.3 → 6.5 | 4.1 → 4.2 → 5.3 | 5.1 → 5.4 | 6.1 → 6.2 → 6.4 | 7.1 → 7.2 → 7.4 → 7.3 |
+| 9 | 9.3 | 9.1 → 9.2 | 10.2 → 10.3 | 8.1 → 8.2 | 10.1 → 10.4 |
+| 10 | 12.1 → 13.3 | 11.1 → 12.3 → 12.5 | 13.1 → 13.2 | 12.2 → 12.4 | 11.2 → 11.3 |
+| 11 | 15.2 → 15.4 | 15.3 → 14.4 | 15.1 → 14.3 | 14.1 | 14.2 |
+| 12 | Deployment staging dan uji restore, lalu 16.2 jika ada kapasitas | Data awal stok/HPP, lalu 16.1 jika ada kapasitas | Skrip UAT | Checklist OWASP bersama Alan | Materi training admin |
 
 ## Ringkasan beban (SP)
 
@@ -30,7 +46,7 @@ Aturan kerja: satu branch per story (`story/<key>`), PR di-review minimal satu a
 
 ## Sprint 7 (Minggu 1–2) — Pengguna dapat menemukan produk dan menyiapkan pembelian
 
-| Urutan | Story | SP | PIC | Reviewer UI | Bergantung pada |
+| No. | Story | SP | PIC | Reviewer UI | Bergantung pada |
 |---|---|---|---|---|---|
 | 1 | [0.1 Scaffold Proyek dan CI](stories/0-1-scaffold-proyek-dan-ci.md) | 2 | Alan | Sukma (design system T-06, komponen T-07) | — |
 | 2 | [18.1 Queue, Worker, dan Log Kegagalan Job](stories/18-1-queue-worker-dan-log-kegagalan-job.md) | 3 | Alan | — | 0.1 |
@@ -45,11 +61,15 @@ Aturan kerja: satu branch per story (`story/<key>`), PR di-review minimal satu a
 | 11 | [3.1 Cart Tamu dan Akun](stories/3-1-cart-tamu-dan-akun.md) | 3 | Faza | Alan (FR-009) | 2.2 |
 | 12 | [3.2 Validasi Cart terhadap Stok dan Harga](stories/3-2-validasi-cart-terhadap-stok-dan-harga.md) | 2 | Faza | Alan (FR-009), Sukma (FR-010) | 3.1, 2.4 |
 
-Mulai: Alan menyelesaikan 0.1 (scaffold) di hari pertama; anggota lain menyiapkan desain halaman dan migrasi di branch masing-masing lalu rebase setelah 0.1 merge. 1.2 (AuditLog, EmailPort) diprioritaskan karena dipakai 2.1.
+**Mulai dan integrasi**
+
+- Tim mulai dari `main` yang sudah memuat scaffold 0.1 (PR #3). Alan dan Sukma menyelesaikan token Figma dan layout bersama. PIC lain dapat mengerjakan alur dan pengujian dengan fixture sambil menunggu token final. Jika branch story sudah dimulai dari `9956e8c`, sinkronkan dengan `main` terbaru dan uji UI dengan token final saat integrasi.
+- Sukma (1.1) dan Fernandito (1.3) cocokkan role dan redirect sebelum keduanya mengubah auth dan akses. Sejak awal, Sukma bagikan kontrak audit dari 1.2 ke Vito, dan Alan bagikan key serta fixture Settings dari 18.2 ke Sukma dan Vito. Auth dan katalog admin dapat dikerjakan dengan fixture, lalu diuji dengan Settings dan audit persisten saat integrasi.
+- Vito bagikan skema produk dari 2.1 ke Faza (2.3) serta skema dan contoh SKU dari 2.2 ke Faza (3.1) dan Fernandito (2.4). Fernandito bagikan kontrak `StockAvailability` dari 2.4 ke Faza (3.2). Faza bisa menyiapkan cart dengan SKU fixture dan menguji penggabungan cart dengan login 1.1 serta validasi dengan ketersediaan 2.4 ketika keduanya siap.
 
 ## Sprint 8 (Minggu 3) — Pengguna dapat bertransaksi end-to-end
 
-| Urutan | Story | SP | PIC | Reviewer UI | Bergantung pada |
+| No. | Story | SP | PIC | Reviewer UI | Bergantung pada |
 |---|---|---|---|---|---|
 | 1 | [4.1 Saldo Stok dan Movement Dasar](stories/4-1-saldo-stok-dan-movement-dasar.md) | 2 | Vito | Alan (FR-022) | 2.4 |
 | 2 | [4.2 Reservasi Stok dengan Expiry](stories/4-2-reservasi-stok-dengan-expiry.md) | 3 | Vito | Alan (FR-022) | 4.1, 18.2 |
@@ -67,11 +87,15 @@ Mulai: Alan menyelesaikan 0.1 (scaffold) di hari pertama; anggota lain menyiapka
 | 14 | [7.3 Pembatalan Order](stories/7-3-pembatalan-order.md) | 2 | Fernandito | Vito (FR-018) | 7.1, 4.2 |
 | 15 | [7.4 Notifikasi Email Order](stories/7-4-notifikasi-email-order.md) | 1 | Fernandito | Sukma (FR-021) | 7.1, 1.2 |
 
-Urutan kritis: 7.1 dan 4.2 sebelum 5.4; 6.1 setelah 7.1. Demo akhir sprint: beli sampai invoice dari smartphone (AC-01).
+**Mulai dan integrasi**
+
+- Fernandito bagikan skema, enum, dan event Order dari 7.1 ke Faza dan Sukma lebih dulu. Sukma bisa mengerjakan port, mock, dan test transisi Payment 6.1 sejak awal dengan fixture Order. Alan mulai 5.2, lalu menyiapkan pengujian late payment dan halaman rekonsiliasi dengan contoh payment event/settlement dari Sukma (6.2, 6.4). Alan dan Sukma sepakati satu pemilik migrasi `reconciliation_items`.
+- Vito bagikan bentuk `StockReservations` dari 4.2 dan hasil evaluasi COD dari 5.3 ke Faza sebelum implementasi lengkap. Faza mulai 5.1 dan bisa menyiapkan validasi, snapshot, serta skenario rollback 5.4 dengan test double. Gabungkan Checkout dengan ongkir 5.2, COD 5.3, reservasi 4.2, dan Order 7.1 sebelum menguji submit atomic dengan database.
+- Fernandito bisa mengerjakan invoice 7.2 dengan snapshot fixture dan listener 7.4 dengan fixture event saat Vito melanjutkan 4.2. Uji rilis reservasi dari 6.3 dan 7.3, serta pengiriman notifikasi dari event Checkout dan Payment setelah wiring siap. Demo akhir sprint dari checkout hingga invoice di smartphone (AC-01).
 
 ## Sprint 9 (Minggu 4) — Operasional inti siap: fulfillment, stok, harga
 
-| Urutan | Story | SP | PIC | Reviewer UI | Bergantung pada |
+| No. | Story | SP | PIC | Reviewer UI | Bergantung pada |
 |---|---|---|---|---|---|
 | 1 | [8.1 Fulfillment Berurutan](stories/8-1-fulfillment-berurutan.md) | 3 | Sukma | Faza (FR-019) | 7.1, 6.4 |
 | 2 | [8.2 Tracking dan Timeline Pengiriman](stories/8-2-tracking-dan-timeline-pengiriman.md) | 2 | Sukma | Alan (FR-020), Sukma (FR-021) | 8.1 |
@@ -83,9 +107,14 @@ Urutan kritis: 7.1 dan 4.2 sebelum 5.4; 6.1 setelah 7.1. Demo akhir sprint: beli
 | 8 | [10.3 Harga Retail dan Price List Agen](stories/10-3-harga-retail-dan-price-list-agen.md) | 3 | Faza | Alan (FR-029) | 10.2 |
 | 9 | [10.4 Profit Snapshot Order](stories/10-4-profit-snapshot-order.md) | 4 | Fernandito | Sukma (FR-031) | 10.1, 7.1 |
 
+**Mulai dan integrasi**
+
+- Fernandito bagikan contoh versi HPP aktif dari 10.1 ke Faza. Faza mulai simulator, test pembulatan, dan UI dengan fixture HPP, lalu memakai data 10.1 untuk uji 10.2 dan memakai hasil margin guard untuk uji 10.3. Fernandito memakai fixture PRD §12A untuk profit snapshot 10.4.
+- Vito mulai riwayat movement 9.1 dan Alan mulai low stock 9.3 dari saldo 4.1. Vito memakai hasil 9.1 untuk uji movement opname 9.2. Sukma mulai alur fulfillment 8.1 dan dapat menyiapkan timeline 8.2 dari fixture event pengiriman sebelum uji dengan status pengiriman yang tersimpan.
+
 ## Sprint 10 (Minggu 5) — Kontrol bisnis: agen, retur, promosi
 
-| Urutan | Story | SP | PIC | Reviewer UI | Bergantung pada |
+| No. | Story | SP | PIC | Reviewer UI | Bergantung pada |
 |---|---|---|---|---|---|
 | 1 | [11.1 Admin Pelanggan](stories/11-1-admin-pelanggan.md) | 2 | Vito | Faza (FR-032) | 7.2 |
 | 2 | [11.2 Pengajuan dan Status Agen](stories/11-2-pengajuan-dan-status-agen.md) | 3 | Fernandito | Alan (FR-033) | 1.3 |
@@ -99,9 +128,14 @@ Urutan kritis: 7.1 dan 4.2 sebelum 5.4; 6.1 setelah 7.1. Demo akhir sprint: beli
 | 10 | [13.2 Validasi Voucher di Checkout](stories/13-2-validasi-voucher-di-checkout.md) | 3 | Faza | Vito (FR-011) | 13.1, 5.4 |
 | 11 | [13.3 Atribusi Campaign](stories/13-3-atribusi-campaign.md) | 2 | Alan | Alan (FR-038) | 5.4 |
 
+**Mulai dan integrasi**
+
+- Alan bagikan skema pengajuan dan contoh evidence dari 12.1 ke Sukma. Sukma mulai guard dan UI 12.2 dengan fixture pengajuan serta membagikan contoh `ReturnApproved` ke Vito. Vito mulai 11.1 sambil menyiapkan pengujian listener restock 12.3 dari fixture inspeksi. Sukma dapat menyiapkan guard refund 12.4 dari fixture Payment 6.5, lalu uji refund dan restock pada alur retur yang sudah terhubung. Uji replacement 12.5 setelah hasil inspeksi 12.3 dan alur pengiriman tersedia.
+- Fernandito mulai pengajuan agen 11.2, Faza mulai voucher 13.1, dan Alan dapat beralih ke middleware UTM 13.3 saat menunggu review retur. Faza, Fernandito, dan Alan sepakati perubahan pada titik integrasi Checkout. Uji aturan agen 11.3, validasi voucher 13.2, dan attribution 13.3 dalam checkout yang sama.
+
 ## Sprint 11 (Minggu 6) — Analytics dan hardening menuju Release Candidate
 
-| Urutan | Story | SP | PIC | Reviewer UI | Bergantung pada |
+| No. | Story | SP | PIC | Reviewer UI | Bergantung pada |
 |---|---|---|---|---|---|
 | 1 | [14.1 Read Model Metrik dan Uji Metric Dictionary](stories/14-1-read-model-metrik-dan-uji-metric-dictionary.md) | 4 | Sukma | — | 10.4, 12.4, 13.3 |
 | 2 | [14.2 Dashboard KPI dan Drill Down](stories/14-2-dashboard-kpi-dan-drill-down.md) | 4 | Fernandito | Faza (FR-040) | 14.1 |
@@ -112,14 +146,22 @@ Urutan kritis: 7.1 dan 4.2 sebelum 5.4; 6.1 setelah 7.1. Demo akhir sprint: beli
 | 7 | [15.3 Viewer Activity Log](stories/15-3-viewer-activity-log.md) | 1 | Vito | Fernandito (FR-042) | 1.2 |
 | 8 | [15.4 Verifikasi Security Baseline dan Backup](stories/15-4-verifikasi-security-baseline-dan-backup.md) | 2 | Alan | — | 15.2 |
 
+**Mulai dan integrasi**
+
+- Sukma bagikan bentuk keluaran read model dan contoh hasil dari metric dictionary PRD §12A pada awal sprint. Fernandito langsung mengerjakan dashboard 14.2 dengan fixture. Faza mulai Settings 15.1 dan bisa memakai fixture yang sama untuk laporan campaign 14.3. Vito mulai viewer 15.3 dan dapat menyiapkan job, format CSV, serta pengujian 14.4 dengan fixture. Fernandito dan Vito koordinasikan pemasangan tombol ekspor di dashboard.
+- Setelah 14.1 siap, cocokkan angka dashboard, laporan campaign, dan CSV untuk periode serta dataset yang sama. Alan kerjakan 15.2 bersamaan dengan jalur Analytics, lalu gunakan permission hasilnya pada verifikasi 15.4. Uji akses halaman dan ekspor sesuai permission pada Release Candidate.
+
 ## Sprint 12 — Stabilisasi (Minggu 7–8) — UAT, hardening, deployment; PBI-16 bila kapasitas
 
-| Urutan | Story | SP | PIC | Reviewer UI | Bergantung pada |
+| No. | Story | SP | PIC | Reviewer UI | Bergantung pada |
 |---|---|---|---|---|---|
 | 1 | [16.1 Campaign Link Manual dan SocialPublisherPort](stories/16-1-campaign-link-manual-dan-socialpublisherport.md) | 3 | Vito | Vito (FR-039) | 13.3 |
 | 2 | [16.2 Publikasi Asinkron dan Riwayat](stories/16-2-publikasi-asinkron-dan-riwayat.md) | 2 | Alan | Vito (FR-039) | 16.1 |
 
-Di luar story: Alan deployment staging/produksi dan uji restore; Vito data awal stok/HPP (R-07); Faza skrip UAT; Sukma checklist OWASP bersama Alan; Fernandito materi training admin (R-06). Semua anggota: perbaikan bug UAT.
+**Mulai dan integrasi**
+
+- Alan siapkan staging dan uji restore, Vito siapkan data awal stok/HPP (R-07), Faza siapkan skrip UAT, Sukma jalankan checklist OWASP bersama Alan, dan Fernandito siapkan materi training admin (R-06). Gunakan staging bersama untuk UAT dan verifikasi perbaikan, lalu lanjutkan deployment produksi sesuai hasil UAT. Semua anggota menangani bug UAT.
+- Jika ada kapasitas untuk PBI-16, Vito bagikan `SocialPublisherPort` dan contoh hasil mode manual/mock dari 16.1. Alan bisa menyiapkan job dan pengujian riwayat 16.2 dengan mock sambil Vito menuntaskan alur manual. Uji keduanya bersama setelah 16.1 siap.
 
 ## Definisi sprint selesai
 
