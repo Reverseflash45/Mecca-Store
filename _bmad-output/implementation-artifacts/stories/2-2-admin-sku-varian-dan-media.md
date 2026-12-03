@@ -1,7 +1,7 @@
 ---
 id: "2-2"
 title: "Admin SKU Varian dan Media"
-status: ready-for-dev
+status: in-progress
 readiness: ready
 priority: Must
 estimate: 3 SP
@@ -19,7 +19,7 @@ inputDocuments:
 
 | Meta | Nilai |
 |---|---|
-| Status | Ready for Dev |
+| Status | In Progress |
 | Epic | PBI-02 — Catalog Product SKU |
 | Sprint | 7 |
 | Estimasi | 3 SP |
