@@ -104,7 +104,7 @@ development_status:
 
   epic-11: backlog
   11-1-admin-pelanggan: ready-for-dev
-  11-2-pengajuan-dan-status-agen: ready-for-dev
+  11-2-pengajuan-dan-status-agen: review
   11-3-level-agen-dan-checkout-agen: ready-for-dev
   epic-11-retrospective: optional
 
