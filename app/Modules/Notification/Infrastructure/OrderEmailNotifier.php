@@ -6,6 +6,7 @@ use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Domain\EmailMessage;
 use App\Modules\Notification\Domain\NotificationDelivery;
 use App\Modules\Order\Domain\Order;
+use App\Support\JakartaTime;
 use App\Support\ProviderException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\URL;
@@ -82,7 +83,7 @@ final class OrderEmailNotifier
             'invoiceNumber' => $order->invoice_number,
             'statusLabel' => $order->status->label(),
             'total' => 'Rp'.number_format($order->total, 0, ',', '.'),
-            'expiresAt' => $order->expires_at?->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i'),
+            'expiresAt' => JakartaTime::format($order->expires_at),
             'items' => $order->items->map(fn ($item) => [
                 'name' => $item->product_name,
                 'variant' => $item->variant_label,

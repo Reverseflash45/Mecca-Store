@@ -11,6 +11,7 @@ use App\Modules\Pricing\Domain\HppComponent;
 use App\Modules\Pricing\Domain\HppComponentType;
 use App\Modules\Pricing\Domain\HppVersion;
 use App\Modules\Pricing\Http\Requests\PublishHppVersionRequest;
+use App\Support\JakartaTime;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -67,7 +68,7 @@ class HppController extends Controller
             'versions' => $versions->map(fn (HppVersion $version) => [
                 'id' => $version->id,
                 'version_no' => $version->version_no,
-                'effective_from' => $version->effective_from->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y'),
+                'effective_from' => JakartaTime::format($version->effective_from, 'd M Y'),
                 'is_future' => $version->effective_from->isFuture(),
                 'total' => $version->total,
                 'is_complete' => $version->is_complete,
