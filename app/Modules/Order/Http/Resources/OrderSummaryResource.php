@@ -28,7 +28,7 @@ class OrderSummaryResource extends JsonResource
             'total' => $this->total,
             'items_count' => $this->whenCounted('items'),
             'placed_at' => $this->placed_at->toIso8601String(),
-            'placed_at_display' => $this->placed_at->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H.i'),
+            'placed_at_display' => $this->placed_at->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i'),
         ];
     }
 }

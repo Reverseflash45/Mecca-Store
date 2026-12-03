@@ -127,4 +127,7 @@ export default function OrderInvoice({ order }: { order: OrderDetail }) {
     );
 }
 
-OrderInvoice.layout = (page: ReactNode) => page;
+// Layout polos tanpa navigasi agar rapi saat dicetak.
+OrderInvoice.layout = (page: ReactNode) => (
+    <div className="min-h-svh bg-background text-foreground">{page}</div>
+);

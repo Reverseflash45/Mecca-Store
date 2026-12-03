@@ -82,7 +82,7 @@ final class OrderEmailNotifier
             'invoiceNumber' => $order->invoice_number,
             'statusLabel' => $order->status->label(),
             'total' => 'Rp'.number_format($order->total, 0, ',', '.'),
-            'expiresAt' => $order->expires_at?->setTimezone('Asia/Jakarta')->translatedFormat('d M Y, H.i'),
+            'expiresAt' => $order->expires_at?->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i'),
             'items' => $order->items->map(fn ($item) => [
                 'name' => $item->product_name,
                 'variant' => $item->variant_label,
