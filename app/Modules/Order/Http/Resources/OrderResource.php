@@ -4,6 +4,7 @@ namespace App\Modules\Order\Http\Resources;
 
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderStatusHistory;
+use App\Support\JakartaTime;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -34,8 +35,8 @@ class OrderResource extends JsonResource
             'shipping_fee' => $this->shipping_fee,
             'total' => $this->total,
             'placed_at' => $this->placed_at->toIso8601String(),
-            'placed_at_display' => $this->placed_at->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i'),
-            'expires_at_display' => $this->expires_at?->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i'),
+            'placed_at_display' => JakartaTime::format($this->placed_at),
+            'expires_at_display' => JakartaTime::format($this->expires_at),
             'items' => OrderItemResource::collection($this->whenLoaded('items'))->resolve(),
             'history' => $this->whenLoaded('statusHistories', fn () => $this->statusHistories
                 ->map(fn (OrderStatusHistory $history) => [
@@ -45,7 +46,7 @@ class OrderResource extends JsonResource
                     'to_status_label' => $history->to_status->label(),
                     'actor_type' => $history->actor_type->value,
                     'reason' => $history->reason,
-                    'created_at_display' => $history->created_at->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i'),
+                    'created_at_display' => JakartaTime::format($history->created_at),
                 ])
                 ->values()
                 ->all()),
