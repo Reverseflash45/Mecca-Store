@@ -92,9 +92,12 @@ final class OpenOrder
     {
         for ($attempt = 1; ; $attempt++) {
             try {
+                $orderNumber = OrderNumber::generate($attributes['placed_at']);
+
                 return DB::transaction(fn (): Order => Order::query()->create([
                     ...$attributes,
-                    'order_number' => OrderNumber::generate($attributes['placed_at']),
+                    'order_number' => $orderNumber,
+                    'invoice_number' => OrderNumber::invoiceFor($orderNumber),
                 ]));
             } catch (UniqueConstraintViolationException $e) {
                 if ($attempt >= self::MAX_NUMBER_ATTEMPTS) {

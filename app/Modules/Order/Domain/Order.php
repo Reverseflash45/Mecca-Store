@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property string $order_number
+ * @property string|null $invoice_number
  * @property int|null $customer_id
  * @property string $customer_name
  * @property string $customer_email
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $placed_at
  */
 #[Fillable([
-    'order_number', 'customer_id', 'customer_name', 'customer_email', 'customer_phone',
+    'order_number', 'invoice_number', 'customer_id', 'customer_name', 'customer_email', 'customer_phone',
     'shipping_address', 'payment_method', 'status', 'held_from', 'subtotal',
     'discount_total', 'shipping_fee', 'total', 'expires_at', 'placed_at',
 ])]
@@ -38,6 +39,16 @@ class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
     use HasFactory;
+
+    public function getRouteKeyName(): string
+    {
+        return 'order_number';
+    }
+
+    public function isOwnedBy(?int $userId): bool
+    {
+        return $userId !== null && $this->customer_id === $userId;
+    }
 
     protected static function newFactory(): OrderFactory
     {
