@@ -7,8 +7,10 @@ use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
 use App\Modules\Customer\Contracts\AgentDirectory;
+use App\Modules\Customer\Contracts\AgentOrderRules;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
+use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Customer\Infrastructure\EloquentAgentDirectory;
 use App\Modules\Identity\Infrastructure\IdentityGates;
 use App\Modules\Inventory\Contracts\StockAvailability;
@@ -57,6 +59,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
         $this->app->bind(AgentPriceQuote::class, LevelAgentPriceQuote::class);
         $this->app->bind(AgentDirectory::class, EloquentAgentDirectory::class);
+        $this->app->bind(AgentOrderRules::class, AgentOrderRuleChecker::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);
         $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);

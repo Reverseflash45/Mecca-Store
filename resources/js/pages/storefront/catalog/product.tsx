@@ -223,6 +223,17 @@ export default function ProductDetail({
                             <p className="font-medium text-destructive">
                                 Sold out untuk {selected.sku}.
                             </p>
+                        ) : selected.available === null ? (
+                            <p>
+                                {selected.stock_status === 'low'
+                                    ? 'Stok menipis'
+                                    : 'Stok tersedia'}{' '}
+                                untuk{' '}
+                                {[selected.color, selected.size]
+                                    .filter(Boolean)
+                                    .join(' · ') || selected.sku}
+                                .
+                            </p>
                         ) : (
                             <p>
                                 Stok tersisa {selected.available} untuk{' '}

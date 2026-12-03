@@ -5,7 +5,8 @@ export type StorefrontVariant = {
     color: string | null;
     weight_gram: number;
     price: number;
-    available: number;
+    available: number | null;
+    stock_status: 'in_stock' | 'low' | 'sold_out';
     sold_out: boolean;
     agent_price?: number;
 };

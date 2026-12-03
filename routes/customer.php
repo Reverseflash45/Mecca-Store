@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Customer\Http\Controllers\Admin\AgentController;
+use App\Modules\Customer\Http\Controllers\Admin\AgentLevelController;
 use App\Modules\Customer\Http\Controllers\AgentApplicationController;
 use App\Modules\Customer\Http\Controllers\CustomerAddressController;
 use App\Modules\Identity\Infrastructure\IdentityGates;
@@ -24,5 +25,8 @@ Route::middleware(['auth', 'verified', 'can:'.IdentityGates::ACCESS_ADMIN])->pre
     Route::middleware('can:'.IdentityGates::OWNER_ONLY)->group(function () {
         Route::post('agents/{agent}/status', [AgentController::class, 'decide'])->name('agents.decide');
         Route::put('agents/{agent}/rules', [AgentController::class, 'updateRules'])->name('agents.rules');
+
+        Route::get('agent-levels', [AgentLevelController::class, 'index'])->name('agent-levels.index');
+        Route::put('agent-levels/{level}', [AgentLevelController::class, 'update'])->name('agent-levels.update');
     });
 });
