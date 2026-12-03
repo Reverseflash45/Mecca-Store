@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { CancelOrderDialog } from '@/components/order/cancel-order-dialog';
 import { OrderHistory } from '@/components/order/order-history';
 import { OrderItemsList } from '@/components/order/order-items-list';
+import { OrderProfitCard } from '@/components/order/order-profit-card';
+import type { OrderProfit } from '@/components/order/order-profit-card';
 import { OrderStatusBadge } from '@/components/order/order-status-badge';
 import { OrderTotals } from '@/components/order/order-totals';
 import AdminLayout from '@/layouts/admin-layout';
@@ -12,9 +14,11 @@ import type { OrderDetail } from '@/types/order';
 export default function AdminOrderShow({
     order,
     cancellation,
+    profit,
 }: {
     order: OrderDetail;
     cancellation: { allowed: boolean; owner_exception: boolean };
+    profit: OrderProfit | null;
 }) {
     const address = order.shipping_address
         ? Object.values(order.shipping_address).filter(Boolean).join(', ')
@@ -92,6 +96,8 @@ export default function AdminOrderShow({
                                     : 'Pembayaran online'}
                             </p>
                         </section>
+
+                        {profit && <OrderProfitCard profit={profit} />}
 
                         <section className="rounded-xl border bg-card p-4">
                             <h2 className="mb-3 text-sm font-semibold">

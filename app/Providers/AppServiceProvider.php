@@ -19,14 +19,19 @@ use App\Modules\Notification\Listeners\SendOrderPlacedEmail;
 use App\Modules\Order\Actions\ApplyOrderTransition;
 use App\Modules\Order\Actions\CancelOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
+use App\Modules\Order\Contracts\OrderLedger;
 use App\Modules\Order\Contracts\OrderTransitions;
 use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
+use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
+use App\Modules\Pricing\Contracts\ProfitSnapshots;
+use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\NoAgentPriceQuote;
+use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +55,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
         $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);
+        $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
+        $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
     }
 
     /**
@@ -62,6 +69,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
+        Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
     }
