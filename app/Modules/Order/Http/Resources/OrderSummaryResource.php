@@ -3,6 +3,7 @@
 namespace App\Modules\Order\Http\Resources;
 
 use App\Modules\Order\Domain\Order;
+use App\Support\JakartaTime;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,7 +29,7 @@ class OrderSummaryResource extends JsonResource
             'total' => $this->total,
             'items_count' => $this->whenCounted('items'),
             'placed_at' => $this->placed_at->toIso8601String(),
-            'placed_at_display' => $this->placed_at->setTimezone('Asia/Jakarta')->locale('id')->translatedFormat('d M Y, H.i'),
+            'placed_at_display' => JakartaTime::format($this->placed_at),
         ];
     }
 }
