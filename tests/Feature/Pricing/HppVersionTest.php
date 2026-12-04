@@ -146,9 +146,9 @@ it('AC-10.9 records every HPP change in the activity log and publishes an event'
     $logs = ActivityLog::query()->where('action', 'hpp.version_published')->orderBy('id')->get();
 
     expect($logs)->toHaveCount(2)
-        ->and($logs[1]->actor_type)->toBe('owner')
+        ->and($logs[1]->actor_role)->toBe('owner')
         ->and($logs[1]->object_id)->toBe('LTC-MOSS-M')
-        ->and($logs[1]->before)->toEqual(['version_no' => 1, 'total' => 854_000])
+        ->and($logs[1]->before_state)->toEqual(['version_no' => 1, 'total' => 854_000])
         ->and($logs[1]->after['total'])->toBe(904_000);
 
     Event::assertDispatchedTimes(HppVersionPublished::class, 2);
