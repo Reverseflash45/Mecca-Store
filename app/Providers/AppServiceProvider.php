@@ -38,6 +38,8 @@ use App\Modules\Pricing\Infrastructure\NoAgentPriceQuote;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
+use App\Modules\Order\Contracts\OrderLedger;
+use App\Modules\Order\Infrastructure\EloquentOrderLedger;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
@@ -64,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);
         $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
+        $this->app->bind(OrderLedger::class, EloquentOrderLedger::class);
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
