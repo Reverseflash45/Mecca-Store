@@ -9,7 +9,7 @@ use LogicException;
 
 /**
  * @property int $id
- * @property string $actor_type
+ * @property string $actor_role
  * @property int|null $actor_id
  * @property string $action
  * @property string $object_type
@@ -20,7 +20,7 @@ use LogicException;
  * @property string|null $ip_address
  * @property CarbonImmutable $created_at
  */
-#[Fillable(['actor_type', 'actor_id', 'action', 'object_type', 'object_id', 'before', 'after', 'reason', 'ip_address', 'created_at'])]
+#[Fillable(['actor_role', 'actor_id', 'action', 'object_type', 'object_id', 'before_state', 'after_state', 'reason', 'ip_address_masked', 'created_at'])]
 class ActivityLog extends Model
 {
     public const UPDATED_AT = null;
@@ -37,8 +37,8 @@ class ActivityLog extends Model
     protected function casts(): array
     {
         return [
-            'before' => 'array',
-            'after' => 'array',
+            'before_state' => 'array',
+            'after_state' => 'array',
             'created_at' => 'immutable_datetime',
         ];
     }
