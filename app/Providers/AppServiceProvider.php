@@ -3,10 +3,14 @@
 namespace App\Providers;
 
 use App\Modules\Administration\Contracts\AuditLog;
+use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
+use App\Modules\Administration\Infrastructure\DatabaseSettings;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Inventory\Contracts\StockAvailability;
+use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Notification\Contracts\EmailPort;
 use App\Modules\Notification\Infrastructure\MailerEmailSender;
 use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
@@ -17,12 +21,8 @@ use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureSkuCatalog;
 use App\Modules\Checkout\Listeners\MergeGuestCartOnLogin;
-use App\Modules\Administration\Contracts\Settings;
-use App\Modules\Administration\Infrastructure\DatabaseSettings;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
-use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Inventory\Contracts\StockReservations;
-use App\Modules\Inventory\Infrastructure\StockBalanceAvailability;
 use App\Modules\Inventory\Infrastructure\StockReservationService;
 use App\Modules\Order\Actions\ApplyOrderTransition;
 use App\Modules\Order\Actions\CancelOrder;
@@ -32,6 +32,8 @@ use App\Modules\Order\Domain\Events\OrderCancelled;
 use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
+use App\Modules\Pricing\Contracts\HppLookup;
+use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\NoAgentPriceQuote;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
@@ -51,6 +53,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AuditLog::class, DatabaseAuditLog::class);
+        $this->app->bind(Settings::class, DatabaseSettings::class);
+        $this->app->bind(EmailPort::class, MailerEmailSender::class);
+        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
+        $this->app->bind(OrderCancellations::class, CancelOrder::class);
+        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
+        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
+        $this->app->bind(HppLookup::class, HppVersionLookup::class);
         $this->app->bind(EmailPort::class, MailerEmailSender::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
