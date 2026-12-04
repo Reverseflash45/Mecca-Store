@@ -23,8 +23,11 @@ class OrderFactory extends Factory
         $subtotal = fake()->numberBetween(5, 50) * 10_000;
         $shippingFee = 18_000;
 
+        $orderNumber = OrderNumber::generate(now());
+
         return [
-            'order_number' => fn () => OrderNumber::generate(now()),
+            'order_number' => $orderNumber,
+            'invoice_number' => OrderNumber::invoiceFor($orderNumber),
             'customer_id' => null,
             'customer_name' => fake()->name(),
             'customer_email' => fake()->unique()->safeEmail(),
