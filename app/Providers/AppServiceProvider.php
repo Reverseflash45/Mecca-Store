@@ -7,6 +7,8 @@ use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
 use App\Modules\Identity\Listeners\RevokeAuthSessionOnLogout;
+use App\Modules\Order\Actions\ApplyOrderTransition;
+use App\Modules\Order\Contracts\OrderTransitions;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Date;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
+        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
     }
 
     /**
