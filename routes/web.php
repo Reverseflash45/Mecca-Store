@@ -5,6 +5,8 @@ use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
 use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
+use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
+use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -38,6 +40,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('media.reorder');
         Route::delete('products/{product}/media/{media}', [ProductMediaController::class, 'destroy'])
             ->name('media.destroy');
+
+        Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
+        Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
     });
 });
 
