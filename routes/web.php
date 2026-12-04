@@ -4,7 +4,10 @@ use App\Modules\Catalog\Http\Controllers\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
+<<<<<<< HEAD
 use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
+=======
+>>>>>>> origin/main
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -14,8 +17,12 @@ Route::get('products/{product:slug}', [ProductPageController::class, 'show'])->n
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
+<<<<<<< HEAD
     // TODO(1.3): tambahkan Gate/Policy permission katalog (AD-5).
     Route::prefix('admin')->name('admin.')->group(function () {
+=======
+    Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
+>>>>>>> origin/main
         Route::resource('categories', CategoryController::class)->except(['show', 'destroy']);
         Route::patch('categories/{category}/deactivate', [CategoryController::class, 'deactivate'])
             ->name('categories.deactivate');
