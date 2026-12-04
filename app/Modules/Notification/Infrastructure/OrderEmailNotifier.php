@@ -8,7 +8,9 @@ use App\Modules\Notification\Domain\NotificationDelivery;
 use App\Modules\Order\Domain\Order;
 use App\Support\JakartaTime;
 use App\Support\ProviderException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -18,6 +20,10 @@ use Illuminate\Support\Facades\URL;
  */
 final class OrderEmailNotifier
 {
+    public const JOB_TIMEOUT_SECONDS = 60;
+
+    public const RETRY_BACKOFF_SECONDS = 75;
+
     private const SUBJECTS = [
         'order.placed' => 'Order %s diterima',
         'order.paid' => 'Pembayaran order %s diterima',
@@ -27,6 +33,22 @@ final class OrderEmailNotifier
     public function __construct(private readonly EmailPort $email) {}
 
     public function notify(string $eventId, int $orderId, string $template): void
+    {
+        // Lock tetap aktif sampai setelah timeout job dan habis sebelum retry_after default (90 detik).
+        $lock = Cache::lock("notifications:order-email:{$eventId}", self::RETRY_BACKOFF_SECONDS);
+
+        if (! $lock->get()) {
+            throw new LockTimeoutException('Pengiriman email untuk event ini sedang berjalan.');
+        }
+
+        try {
+            $this->deliver($eventId, $orderId, $template);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    private function deliver(string $eventId, int $orderId, string $template): void
     {
         if (NotificationDelivery::query()->where('event_id', $eventId)->where('status', 'sent')->exists()) {
             return;

@@ -1,7 +1,10 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Notification\Contracts\EmailPort;
+use App\Modules\Notification\Domain\EmailMessage;
 use App\Modules\Notification\Domain\NotificationDelivery;
+use App\Modules\Notification\Infrastructure\OrderEmailNotifier;
 use App\Modules\Notification\Infrastructure\TemplatedEmail;
 use App\Modules\Order\Actions\OpenOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
@@ -10,6 +13,8 @@ use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Payment\Domain\Events\PaymentPaid;
+use App\Support\ProviderException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -103,6 +108,62 @@ it('AC-7.7 sends once per event_id even when the event is delivered twice', func
 
     Mail::assertSentCount(1);
     expect(NotificationDelivery::query()->where('event_id', '01JDUPLICATEEVENTID0000000')->count())->toBe(1);
+});
+
+it('keeps a second worker from sending while the same event is being processed', function () {
+    config(['cache.default' => 'database']);
+
+    $order = placeOrderForEmail();
+    $eventId = (string) Str::ulid();
+
+    $attempts = 0;
+    $email = Mockery::mock(EmailPort::class);
+    $email->shouldReceive('send')->andReturnUsing(function (EmailMessage $message) use ($order, $eventId, &$attempts): string {
+        if (++$attempts === 1) {
+            expect($message->idempotencyKey)->toBe($eventId);
+            expect(fn () => app(OrderEmailNotifier::class)->notify($eventId, $order->id, 'order.placed'))
+                ->toThrow(LockTimeoutException::class);
+        }
+
+        return 'fake-message-id';
+    });
+
+    app()->instance(EmailPort::class, $email);
+    app(OrderEmailNotifier::class)->notify($eventId, $order->id, 'order.placed');
+    app(OrderEmailNotifier::class)->notify($eventId, $order->id, 'order.placed');
+
+    expect($attempts)->toBe(1)
+        ->and(NotificationDelivery::query()->where('event_id', $eventId)->sole())
+        ->status->toBe('sent')
+        ->message_id->toBe('fake-message-id');
+});
+
+it('retries a delivery after a retryable provider failure', function () {
+    $order = placeOrderForEmail();
+    $eventId = (string) Str::ulid();
+    $email = Mockery::mock(EmailPort::class);
+    $email->shouldReceive('send')->once()->ordered()->andThrow(new ProviderException('email_unavailable', retryable: true));
+    $email->shouldReceive('send')->once()->ordered()->andReturn('fake-message-id');
+
+    app()->instance(EmailPort::class, $email);
+    $notifier = app(OrderEmailNotifier::class);
+
+    expect(fn () => $notifier->notify($eventId, $order->id, 'order.placed'))
+        ->toThrow(ProviderException::class);
+    $this->assertDatabaseHas('notification_deliveries', [
+        'event_id' => $eventId,
+        'status' => 'failed',
+        'error_code' => 'email_unavailable',
+    ]);
+
+    $notifier->notify($eventId, $order->id, 'order.placed');
+
+    $this->assertDatabaseHas('notification_deliveries', [
+        'event_id' => $eventId,
+        'status' => 'sent',
+        'message_id' => 'fake-message-id',
+        'error_code' => null,
+    ]);
 });
 
 it('AC-7.7 records a failed delivery from the mock without breaking the order', function () {
