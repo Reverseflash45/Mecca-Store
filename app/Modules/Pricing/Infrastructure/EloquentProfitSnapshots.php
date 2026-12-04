@@ -53,7 +53,6 @@ final class EloquentProfitSnapshots implements ProfitSnapshots
         }
 
         $snapshot = new OrderProfitSnapshot([
-            'order_id' => $order->orderId,
             'item_revenue' => $revenue,
             'promo_discount' => $discount,
             'hpp_total' => $hppTotal,
@@ -67,9 +66,11 @@ final class EloquentProfitSnapshots implements ProfitSnapshots
             'reversed_hpp' => 0,
         ]);
         $snapshot->recalculate();
-        $snapshot->save();
 
-        return $snapshot;
+        return OrderProfitSnapshot::query()->createOrFirst(
+            ['order_id' => $order->orderId],
+            $snapshot->getAttributes(),
+        );
     }
 
     public function recordPaymentFee(int $orderId, int $fee): OrderProfitSnapshot
