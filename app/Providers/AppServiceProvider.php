@@ -6,6 +6,8 @@ use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Administration\Infrastructure\DatabaseSettings;
+use App\Modules\Catalog\Contracts\CatalogRetailPrices;
+use App\Modules\Catalog\Infrastructure\EloquentCatalogRetailPrices;
 use App\Modules\Customer\Contracts\AgentDirectory;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
@@ -55,6 +57,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
         $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
+        $this->app->bind(CatalogRetailPrices::class, EloquentCatalogRetailPrices::class);
         $this->app->bind(AgentPriceQuote::class, LevelAgentPriceQuote::class);
         $this->app->bind(AgentDirectory::class, EloquentAgentDirectory::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);

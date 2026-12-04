@@ -33,15 +33,12 @@ class ProductPageController extends Controller
         $product->load(['category', 'media', 'variants' => fn ($query) => $query->active()->orderBy('id')]);
 
         $variantIds = [];
-        $retailPrices = [];
 
         foreach ($product->variants as $variant) {
             $variantIds[] = $variant->id;
-            $retailPrices[$variant->id] = $variant->price_retail;
         }
-
         $available = $stock->availableMany($variantIds);
-        $agent = $agentPrices->forViewer($retailPrices, $request->user());
+        $agent = $agentPrices->forViewer($variantIds, $request->user());
 
         $variants = $product->variants->map(function (ProductVariant $variant) use ($available, $agent): array {
             $row = [

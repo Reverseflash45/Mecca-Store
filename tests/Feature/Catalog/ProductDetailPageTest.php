@@ -117,9 +117,9 @@ it('AC-2.6 shows the agent price only when the pricing contract allows the viewe
     {
         public function __construct(private int $activeAgentId) {}
 
-        public function forViewer(array $retailPrices, ?User $viewer): array
+        public function forViewer(array $skuIds, ?User $viewer): array
         {
-            return array_map(fn () => $viewer?->id === $this->activeAgentId ? 1_298_000 : null, $retailPrices);
+            return array_fill_keys($skuIds, $viewer?->id === $this->activeAgentId ? 1_298_000 : null);
         }
     });
 
