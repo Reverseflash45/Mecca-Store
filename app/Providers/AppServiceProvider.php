@@ -40,7 +40,7 @@ use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
 use App\Modules\Customer\Contracts\AgentOrderRules;
-use App\Modules\Customer\Domain\AgentOrderRuleChecker;
+use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
