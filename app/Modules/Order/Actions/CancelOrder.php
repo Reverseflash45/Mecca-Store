@@ -74,7 +74,6 @@ final class CancelOrder implements OrderCancellations
 
             $this->auditLog->record(
                 actorRole: $actor->type->value,
-                actorRole: $actor->type->value,
                 actorId: $actor->id,
                 action: $usedException ? 'order.cancelled_owner_exception' : 'order.cancelled',
                 objectType: 'order',

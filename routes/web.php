@@ -46,12 +46,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ->name('media.destroy');
     });
 
-        Route::get('inventory', [StockBalanceController::class, 'index'])
-            ->middleware('can:access-admin')
-            ->name('stock.index');
-        Route::get('inventory/movements', [StockMovementController::class, 'index'])
-            ->middleware('can:access-admin')
-            ->name('stock.movements');
+    Route::prefix('admin')->name('admin.')->middleware('can:access-admin')->group(function () {
+        Route::get('inventory', [StockBalanceController::class, 'index'])->name('stock.index');
+        Route::get('inventory/movements', [StockMovementController::class, 'index'])->name('stock.movements');
+    });
 });
 
 Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {
