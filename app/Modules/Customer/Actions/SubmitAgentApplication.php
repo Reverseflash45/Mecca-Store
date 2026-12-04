@@ -40,7 +40,7 @@ final class SubmitAgentApplication
             ])->save();
 
             $this->auditLog->record(
-                actorType: $user->role->value,
+                actorRole: $user->role->value,
                 actorId: $user->id,
                 action: 'agent.applied',
                 objectType: 'agent',
