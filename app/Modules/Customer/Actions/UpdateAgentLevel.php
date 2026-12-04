@@ -6,7 +6,7 @@ use App\Models\User;
 use App\Modules\Administration\Contracts\AuditLog;
 use App\Modules\Customer\Domain\AgentLevel;
 use App\Modules\Customer\Domain\Exceptions\AgentRuleViolation;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -23,7 +23,7 @@ final class UpdateAgentLevel
      */
     public function handle(AgentLevel $level, array $data, User $owner): AgentLevel
     {
-        if ($owner->role !== Role::Owner) {
+        if ($owner->role !== UserRole::Owner) {
             throw AgentRuleViolation::ownerOnly();
         }
 
@@ -34,7 +34,7 @@ final class UpdateAgentLevel
             $level->fill($data)->save();
 
             $this->auditLog->record(
-                actorType: $owner->role->value,
+                actorRole: $owner->role->value,
                 actorId: $owner->id,
                 action: 'agent.level_rules_changed',
                 objectType: 'agent_level',

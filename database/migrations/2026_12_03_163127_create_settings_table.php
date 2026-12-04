@@ -8,10 +8,8 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Kebijakan bisnis yang dapat diganti Product Owner (FR-042). Nilai awal: fixture dev PRD §12A.
         Schema::create('settings', function (Blueprint $table) {
-            $table->id();
-            $table->string('key', 100)->unique();
+            $table->string('key')->primary();
             $table->json('value');
             $table->timestamps();
         });

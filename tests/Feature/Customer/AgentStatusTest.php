@@ -7,14 +7,15 @@ use App\Modules\Customer\Actions\DecideAgentStatus;
 use App\Modules\Customer\Domain\AgentProfile;
 use App\Modules\Customer\Domain\AgentStatus;
 use App\Modules\Customer\Domain\Exceptions\AgentRuleViolation;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Inventory\Domain\StockBalance;
+use Database\Seeders\AgentLevelSeeder;
 use Database\Seeders\SettingsSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 11.2 — Pengajuan dan Status Agen (AC-11.2, AC-11.3, AC-11.6)
 
-beforeEach(fn () => $this->seed(SettingsSeeder::class));
+beforeEach(fn () => $this->seed([SettingsSeeder::class, AgentLevelSeeder::class]));
 
 /**
  * @return array<string, mixed>
@@ -57,7 +58,7 @@ it('AC-11.2 follows every agent transition in FSD 5.3.6', function () {
 
     $this->actingAs($owner)->post(route('admin.agents.decide', $agent), activation())->assertRedirect();
     expect($agent->refresh())->status->toBe(AgentStatus::Active)->level->toBe('silver')->min_order_qty->toBe(6)
-        ->and($agent->user->refresh()->role)->toBe(Role::Agent);
+        ->and($agent->user->refresh()->role)->toBe(UserRole::Agent);
 
     $this->actingAs($owner)->post(route('admin.agents.decide', $agent), ['status' => 'suspended', 'reason' => 'Tunggakan'])->assertRedirect();
     expect($agent->refresh()->status)->toBe(AgentStatus::Suspended);
@@ -160,9 +161,9 @@ it('AC-11.6 records agent status and level changes in the activity log', functio
     $logs = ActivityLog::query()->where('object_type', 'agent')->orderBy('id')->get();
 
     expect($logs->pluck('action')->all())->toBe(['agent.status_changed', 'agent.level_changed'])
-        ->and($logs[0]->before['status'])->toBe('pending')
-        ->and($logs[0]->after['status'])->toBe('active')
-        ->and($logs[1]->before['level'])->toBe('silver')
-        ->and($logs[1]->after['level'])->toBe('gold')
-        ->and($logs[1]->actor_type)->toBe('owner');
+        ->and($logs[0]->before_state['status'])->toBe('pending')
+        ->and($logs[0]->after_state['status'])->toBe('active')
+        ->and($logs[1]->before_state['level'])->toBe('silver')
+        ->and($logs[1]->after_state['level'])->toBe('gold')
+        ->and($logs[1]->actor_role)->toBe('owner');
 });

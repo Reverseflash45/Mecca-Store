@@ -40,11 +40,12 @@ it('AC-11.4 lets the owner manage level price lists and minimum order', function
     expect($silver->refresh())->discount_bps->toBe(1800)->min_order_qty->toBe(8);
 
     $log = ActivityLog::query()->where('action', 'agent.level_rules_changed')->sole();
-    expect($log->before['discount_bps'])->toBe(1500)->and($log->after['discount_bps'])->toBe(1800);
+    expect($log->before_state['discount_bps'])->toBe(1500)->and($log->after_state['discount_bps'])->toBe(1800);
 
     // Price list agen mengacu harga retail Catalog: 1.000.000 - 18% = 820.000.
+    $variant = ProductVariant::factory()->create(['price_retail' => 1_000_000]);
     $agent = AgentProfile::factory()->active('silver', 8)->create();
-    expect(app(AgentPriceQuote::class)->forViewer([7 => 1_000_000], $agent->user))->toBe([7 => 820_000]);
+    expect(app(AgentPriceQuote::class)->forViewer([$variant->id], $agent->user))->toBe([$variant->id => 820_000]);
 });
 
 it('AC-11.4 keeps level management owner-only', function () {

@@ -11,7 +11,7 @@ use App\Modules\Customer\Domain\Exceptions\AgentRuleViolation;
 use App\Modules\Customer\Http\Requests\AgentDecisionRequest;
 use App\Modules\Customer\Http\Requests\AgentRulesRequest;
 use App\Modules\Customer\Http\Resources\AgentProfileResource;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +46,7 @@ class AgentController extends Controller
         return Inertia::render('admin/customer/agents/show', [
             'agent' => (new AgentProfileResource($agent->load('user')))->resolve(),
             'levels' => $levels->all(),
-            'can_decide' => $request->user()->role === Role::Owner,
+            'can_decide' => $request->user()->role === UserRole::Owner,
         ]);
     }
 

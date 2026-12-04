@@ -3,6 +3,7 @@
 namespace App\Modules\Pricing\Infrastructure;
 
 use App\Models\User;
+use App\Modules\Catalog\Contracts\CatalogRetailPrices;
 use App\Modules\Customer\Contracts\AgentDirectory;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 
@@ -13,17 +14,24 @@ use App\Modules\Pricing\Contracts\AgentPriceQuote;
  */
 final class LevelAgentPriceQuote implements AgentPriceQuote
 {
-    public function __construct(private readonly AgentDirectory $agents) {}
+    public function __construct(
+        private readonly AgentDirectory $agents,
+        private readonly CatalogRetailPrices $catalog,
+    ) {}
 
-    public function forViewer(array $retailPrices, ?User $viewer): array
+    public function forViewer(array $skuIds, ?User $viewer): array
     {
+        $quotes = array_fill_keys($skuIds, null);
         $agent = $this->agents->activeAgent($viewer?->id);
 
-        return array_map(
-            fn (int $retail): ?int => $agent === null
-                ? null
-                : $retail - intdiv($retail * $agent->discountBps + 5_000, 10_000),
-            $retailPrices,
-        );
+        if ($agent === null) {
+            return $quotes;
+        }
+
+        foreach ($this->catalog->forSkus($skuIds) as $skuId => $retail) {
+            $quotes[$skuId] = $retail - intdiv($retail * $agent->discountBps + 5_000, 10_000);
+        }
+
+        return $quotes;
     }
 }
