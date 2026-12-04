@@ -7,6 +7,11 @@ use App\Modules\Administration\Infrastructure\DatabaseAuditLog;
 use App\Modules\Customer\Domain\CustomerAddress;
 use App\Modules\Customer\Domain\CustomerAddressPolicy;
 use App\Modules\Identity\Infrastructure\IdentityGates;
+use App\Modules\Notification\Contracts\EmailPort;
+use App\Modules\Notification\Infrastructure\MailerEmailSender;
+use App\Modules\Notification\Listeners\SendOrderCancelledEmail;
+use App\Modules\Notification\Listeners\SendOrderPaidEmail;
+use App\Modules\Notification\Listeners\SendOrderPlacedEmail;
 use App\Modules\Catalog\Contracts\ProductCatalog;
 use App\Modules\Catalog\Contracts\SkuCatalog;
 use App\Modules\Catalog\Infrastructure\FixtureProductCatalog;
@@ -23,6 +28,9 @@ use App\Modules\Order\Actions\ApplyOrderTransition;
 use App\Modules\Order\Actions\CancelOrder;
 use App\Modules\Order\Contracts\OrderCancellations;
 use App\Modules\Order\Contracts\OrderTransitions;
+use App\Modules\Order\Domain\Events\OrderCancelled;
+use App\Modules\Order\Domain\Events\OrderPlaced;
+use App\Modules\Payment\Domain\Events\PaymentPaid;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Infrastructure\NoAgentPriceQuote;
 use Carbon\CarbonImmutable;
@@ -43,6 +51,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AuditLog::class, DatabaseAuditLog::class);
+        $this->app->bind(EmailPort::class, MailerEmailSender::class);
+        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
+        $this->app->bind(OrderCancellations::class, CancelOrder::class);
         $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
@@ -70,6 +81,10 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         IdentityGates::register();
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
+
+        Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
+        Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
+        Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
     }
 
