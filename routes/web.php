@@ -20,7 +20,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
 
     // TODO(1.3): tambahkan Gate/Policy permission katalog (AD-5).
-    Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show', 'destroy']);
         Route::patch('categories/{category}/deactivate', [CategoryController::class, 'deactivate'])
@@ -53,7 +52,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('inventory/movements', [StockMovementController::class, 'index'])
             ->middleware('can:access-admin')
             ->name('stock.movements');
-    });
 });
 
 Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {

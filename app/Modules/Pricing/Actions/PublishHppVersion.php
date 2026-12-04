@@ -68,7 +68,7 @@ final class PublishHppVersion
             ], $components));
 
             $this->auditLog->record(
-                actorType: $actor->role->value,
+                actorRole: $actor->role->value,
                 actorId: $actor->id,
                 action: 'hpp.version_published',
                 objectType: 'sku',
