@@ -35,6 +35,9 @@ use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\NoAgentPriceQuote;
+use App\Modules\Pricing\Contracts\ProfitSnapshots;
+use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
+use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Date;
@@ -60,23 +63,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
         $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);
-        $this->app->bind(EmailPort::class, MailerEmailSender::class);
-        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
-        $this->app->bind(OrderCancellations::class, CancelOrder::class);
-        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
-        $this->app->bind(OrderCancellations::class, CancelOrder::class);
+        $this->app->bind(ProfitSnapshots::class, EloquentProfitSnapshots::class);
         // AD-14: default progresif sampai Story 2.1/2.2/2.4 menyediakan query Eloquent.
         // Ganti binding ini ke implementasi Eloquent tanpa mengubah kontrak ProductCatalog.
         $this->app->bind(ProductCatalog::class, FixtureProductCatalog::class);
         $this->app->bind(SkuCatalog::class, FixtureSkuCatalog::class);
-        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
-        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
         $this->app->singleton(Settings::class, DatabaseSettings::class);
         $this->app->singleton(AuditLog::class, DatabaseAuditLog::class);
-        $this->app->bind(OrderTransitions::class, ApplyOrderTransition::class);
-        $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
         $this->app->bind(StockReservations::class, StockReservationService::class);
-        $this->app->bind(AgentPriceQuote::class, NoAgentPriceQuote::class);
     }
 
     /**
@@ -92,6 +86,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CustomerAddress::class, CustomerAddressPolicy::class);
 
         Event::listen(OrderPlaced::class, SendOrderPlacedEmail::class);
+        Event::listen(OrderPlaced::class, CaptureOrderProfitSnapshot::class);
         Event::listen(PaymentPaid::class, SendOrderPaidEmail::class);
         Event::listen(OrderCancelled::class, SendOrderCancelledEmail::class);
         Event::listen(Logout::class, RevokeAuthSessionOnLogout::class);
