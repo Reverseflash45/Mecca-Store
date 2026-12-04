@@ -39,6 +39,8 @@ use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Infrastructure\HppVersionLookup;
 use App\Modules\Pricing\Infrastructure\LevelAgentPriceQuote;
+use App\Modules\Customer\Contracts\AgentOrderRules;
+use App\Modules\Customer\Infrastructure\AgentOrderRuleChecker;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
 use App\Modules\Pricing\Infrastructure\EloquentProfitSnapshots;
 use App\Modules\Pricing\Listeners\CaptureOrderProfitSnapshot;
@@ -68,6 +70,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderCancellations::class, CancelOrder::class);
         $this->app->bind(StockAvailability::class, StockBalanceAvailability::class);
         $this->app->bind(AgentPriceQuote::class, LevelAgentPriceQuote::class);
+        $this->app->bind(AgentOrderRules::class, AgentOrderRuleChecker::class);
         $this->app->bind(AgentDirectory::class, EloquentAgentDirectory::class);
         $this->app->bind(CatalogRetailPrices::class, EloquentCatalogRetailPrices::class);
         $this->app->bind(HppLookup::class, HppVersionLookup::class);

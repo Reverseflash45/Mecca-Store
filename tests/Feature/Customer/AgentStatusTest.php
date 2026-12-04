@@ -9,12 +9,13 @@ use App\Modules\Customer\Domain\AgentStatus;
 use App\Modules\Customer\Domain\Exceptions\AgentRuleViolation;
 use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Inventory\Domain\StockBalance;
+use Database\Seeders\AgentLevelSeeder;
 use Database\Seeders\SettingsSeeder;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 11.2 — Pengajuan dan Status Agen (AC-11.2, AC-11.3, AC-11.6)
 
-beforeEach(fn () => $this->seed(SettingsSeeder::class));
+beforeEach(fn () => $this->seed([SettingsSeeder::class, AgentLevelSeeder::class]));
 
 /**
  * @return array<string, mixed>
