@@ -41,6 +41,13 @@ class SettingsSeeder extends Seeder
             'refund.approval_threshold' => 500_000,
             'promo.max_vouchers' => ['item' => 1, 'free_shipping' => 1],
             'promo.default_per_user_limit' => 1,
+use Illuminate\Support\Facades\DB;
+
+class SettingsSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $fixtures = [
             'security.lockout_attempts' => 5,
             'security.lockout_minutes' => 15,
             'security.reset_token_minutes' => 30,
@@ -54,6 +61,19 @@ class SettingsSeeder extends Seeder
     {
         foreach (self::values() as $key => $value) {
             Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        ];
+
+        $now = now();
+
+        foreach ($fixtures as $key => $value) {
+            DB::table('settings')->updateOrInsert(
+                ['key' => $key],
+                [
+                    'value' => json_encode($value),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]
+            );
         }
     }
 }

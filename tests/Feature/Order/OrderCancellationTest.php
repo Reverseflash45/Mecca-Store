@@ -100,6 +100,10 @@ it('AC-7.5 lets admin cancel processing and packed orders with a reason', functi
         ->and($log->actor_id)->toBe($admin->id)
         ->and($log->object_id)->toBe($order->order_number)
         ->and($log->before)->toBe(['status' => 'packed'])
+        ->and($log->actor_role)->toBe('admin')
+        ->and($log->actor_id)->toBe($admin->id)
+        ->and($log->object_id)->toBe($order->order_number)
+        ->and($log->before_state)->toBe(['status' => 'packed'])
         ->and($log->reason)->toBe('Barang rusak saat packing');
 });
 
@@ -165,6 +169,7 @@ it('AC-7.6 lets the owner cancel after shipped as a logged exception', function 
     expect(ActivityLog::query()->sole())
         ->action->toBe('order.cancelled_owner_exception')
         ->actor_type->toBe('owner')
+        ->actor_role->toBe('owner')
         ->reason->toBe('Kompensasi pelanggan VIP');
 
     Event::assertDispatched(OrderCancelled::class, fn (OrderCancelled $e) => $e->ownerException && $e->requiresRefund);

@@ -1,14 +1,19 @@
 <?php
 
+use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
 use App\Modules\Catalog\Http\Controllers\Storefront\ProductPageController;
+use App\Modules\Inventory\Http\Controllers\Admin\StockBalanceController;
+use App\Modules\Inventory\Http\Controllers\Admin\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
+// Katalog publik dapat diakses guest (AC-2.7); hanya produk aktif yang disajikan.
+Route::get('catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('products/{product:slug}', [ProductPageController::class, 'show'])->name('products.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -16,6 +21,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // TODO(1.3): tambahkan Gate/Policy permission katalog (AD-5).
     Route::prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('can:access-admin')->prefix('admin')->name('admin.')->group(function () {
         Route::resource('categories', CategoryController::class)->except(['show', 'destroy']);
         Route::patch('categories/{category}/deactivate', [CategoryController::class, 'deactivate'])
             ->name('categories.deactivate');
@@ -40,9 +46,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('products/{product}/media/{media}', [ProductMediaController::class, 'destroy'])
             ->name('media.destroy');
     });
+
+        Route::get('inventory', [StockBalanceController::class, 'index'])
+            ->middleware('can:access-admin')
+            ->name('stock.index');
+        Route::get('inventory/movements', [StockMovementController::class, 'index'])
+            ->middleware('can:access-admin')
+            ->name('stock.movements');
+    });
+});
+
+Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {
+    Route::inertia('admin', 'dashboard')->name('admin.dashboard');
 });
 
 require __DIR__.'/settings.php';
 require __DIR__.'/customer.php';
 require __DIR__.'/order.php';
 require __DIR__.'/pricing.php';
+require __DIR__.'/cart.php';
