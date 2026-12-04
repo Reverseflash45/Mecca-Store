@@ -3,12 +3,10 @@
 namespace App\Modules\Catalog\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Administration\Contracts\Settings;
 use App\Modules\Catalog\Domain\CatalogStatus;
 use App\Modules\Catalog\Domain\Product;
 use App\Modules\Catalog\Domain\ProductMedia;
 use App\Modules\Catalog\Domain\ProductVariant;
-use App\Modules\Customer\Contracts\AgentDirectory;
 use App\Modules\Inventory\Contracts\StockAvailability;
 use App\Modules\Pricing\Contracts\AgentPriceQuote;
 use Illuminate\Http\Request;
@@ -29,31 +27,20 @@ class ProductPageController extends Controller
         Product $product,
         StockAvailability $stock,
         AgentPriceQuote $agentPrices,
-        AgentDirectory $agents,
-        Settings $settings,
     ): Response {
         abort_unless($product->status === CatalogStatus::Active, 404);
 
         $product->load(['category', 'media', 'variants' => fn ($query) => $query->active()->orderBy('id')]);
 
         $variantIds = [];
-        $retailPrices = [];
 
         foreach ($product->variants as $variant) {
             $variantIds[] = $variant->id;
-            $retailPrices[$variant->id] = $variant->price_retail;
         }
-
         $available = $stock->availableMany($variantIds);
-        $agent = $agentPrices->forViewer($retailPrices, $request->user());
+        $agent = $agentPrices->forViewer($variantIds, $request->user());
 
-        // Agen level dengan visibilitas "status" hanya melihat tersedia/menipis/habis (PRD §12A).
-        $activeAgent = $agents->activeAgent($request->user()?->id);
-        $showQuantity = $activeAgent === null || $activeAgent->stockVisibility === 'quantity';
-        $lowThreshold = (int) $settings->get('inventory.low_stock_threshold', 3);
-
-        $variants = $product->variants->map(function (ProductVariant $variant) use ($available, $agent, $showQuantity, $lowThreshold): array {
-            $qty = $available[$variant->id];
+        $variants = $product->variants->map(function (ProductVariant $variant) use ($available, $agent): array {
             $row = [
                 'id' => $variant->id,
                 'sku' => $variant->sku,
@@ -61,9 +48,8 @@ class ProductPageController extends Controller
                 'color' => $variant->color,
                 'weight_gram' => $variant->weight_gram,
                 'price' => $variant->price_retail,
-                'available' => $showQuantity ? $qty : null,
-                'stock_status' => $qty <= 0 ? 'sold_out' : ($qty <= $lowThreshold ? 'low' : 'in_stock'),
-                'sold_out' => $qty <= 0,
+                'available' => $available[$variant->id],
+                'sold_out' => $available[$variant->id] <= 0,
             ];
 
             // Harga agen hanya ikut dikirim bila penampil berhak (AC-2.6).

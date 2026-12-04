@@ -3,13 +3,16 @@
 use App\Models\User;
 use App\Modules\Catalog\Domain\ProductVariant;
 use App\Modules\Order\Actions\OpenOrder;
+use App\Modules\Order\Domain\Events\OrderPlaced;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\PaymentMethod;
 use App\Modules\Pricing\Actions\PublishHppVersion;
+use App\Modules\Pricing\Contracts\HppLookup;
 use App\Modules\Pricing\Contracts\ProfitSnapshots;
 use App\Modules\Pricing\Domain\HppComponentType;
 use App\Modules\Pricing\Domain\OrderProfitSnapshot;
 use Database\Seeders\SettingsSeeder;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 
 // Story 10.4 — Profit Snapshot Order (AC-10.6, AC-10.7, AC-10.8)
@@ -141,6 +144,23 @@ it('captures only one snapshot per order', function () {
     app(ProfitSnapshots::class)->capture($order->id);
 
     expect(OrderProfitSnapshot::query()->where('order_id', $order->id)->count())->toBe(1);
+});
+
+it('returns a snapshot created by another worker during capture without replacing its costs', function () {
+    Event::fake([OrderPlaced::class]);
+    $order = placePrdExampleOrder($this->variant);
+    $otherWorker = app(ProfitSnapshots::class);
+
+    $this->mock(HppLookup::class)->shouldReceive('effectiveAt')->once()->andReturnUsing(function () use ($otherWorker, $order): array {
+        $otherWorker->recordPaymentFee($order->id, 4_000);
+
+        return [];
+    });
+
+    $snapshot = app(ProfitSnapshots::class)->capture($order->id);
+
+    expect($snapshot->id)->toBe(OrderProfitSnapshot::query()->sole()->id)
+        ->and($snapshot->payment_fee)->toBe(4_000);
 });
 
 it('shows the profit snapshot to the owner only on the admin order page', function () {

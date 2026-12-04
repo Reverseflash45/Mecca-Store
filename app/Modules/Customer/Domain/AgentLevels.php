@@ -5,8 +5,7 @@ namespace App\Modules\Customer\Domain;
 use App\Modules\Administration\Contracts\Settings;
 
 /**
- * Level agen yang dikelola owner (tabel agent_levels). Bila tabel belum diisi,
- * memakai fixture `agent.levels` dari Settings (PRD §12A).
+ * Level agen dari setting `agent.levels` (fixture PRD §12A: Silver, Gold).
  */
 final class AgentLevels
 {
@@ -17,18 +16,6 @@ final class AgentLevels
      */
     public function all(): array
     {
-        $rows = AgentLevel::query()->orderBy('discount_bps')->get();
-
-        if ($rows->isNotEmpty()) {
-            $levels = [];
-
-            foreach ($rows as $level) {
-                $levels[] = $level->toRule();
-            }
-
-            return $levels;
-        }
-
         /** @var list<array{code: string, label: string, discount_bps: int, min_order_qty: int, stock_visibility: string}> $levels */
         $levels = $this->settings->get('agent.levels', []);
 

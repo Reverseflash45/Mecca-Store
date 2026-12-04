@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Modules\Administration\Domain\Setting;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Fixture dev PRD §12A. BUKAN nilai produksi; Product Owner menggantinya lewat Settings.
@@ -52,8 +52,17 @@ class SettingsSeeder extends Seeder
 
     public function run(): void
     {
+        $now = now();
+
         foreach (self::values() as $key => $value) {
-            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+            DB::table('settings')->updateOrInsert(
+                ['key' => $key],
+                [
+                    'value' => json_encode($value),
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]
+            );
         }
     }
 }

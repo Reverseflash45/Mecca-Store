@@ -8,7 +8,7 @@ use App\Modules\Customer\Domain\AgentLevels;
 use App\Modules\Customer\Domain\AgentProfile;
 use App\Modules\Customer\Domain\AgentStatus;
 use App\Modules\Customer\Domain\Exceptions\AgentRuleViolation;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -49,7 +49,7 @@ final class DecideAgentStatus
 
             if ($next === AgentStatus::Active) {
                 $this->applyRules($profile, $level ?? $profile->level, $minOrderQty ?? $profile->min_order_qty, $effectiveFrom ?? $profile->effective_from);
-                $profile->user->forceFill(['role' => Role::Agent])->save();
+                $profile->user->forceFill(['role' => UserRole::Agent])->save();
             }
 
             $profile->forceFill([
@@ -87,7 +87,7 @@ final class DecideAgentStatus
 
     private function ensureOwner(User $user): void
     {
-        if ($user->role !== Role::Owner) {
+        if ($user->role !== UserRole::Owner) {
             throw AgentRuleViolation::ownerOnly();
         }
     }
@@ -128,7 +128,7 @@ final class DecideAgentStatus
     private function audit(User $owner, string $action, AgentProfile $profile, array $before, ?string $reason): void
     {
         $this->auditLog->record(
-            actorType: $owner->role->value,
+            actorRole: $owner->role->value,
             actorId: $owner->id,
             action: $action,
             objectType: 'agent',
