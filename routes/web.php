@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Catalog\Http\Controllers\Storefront\CatalogController;
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
+// Katalog publik dapat diakses guest (AC-2.7); hanya produk aktif yang disajikan.
+Route::get('catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('products/{product:slug}', [ProductPageController::class, 'show'])->name('products.show');
 
 Route::middleware(['auth', 'verified'])->group(function () {
