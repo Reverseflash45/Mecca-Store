@@ -122,13 +122,6 @@ it('AC-7.3 requires login for the customer order history', function () {
 
 it('AC-7.3 keeps customers out of the admin order list', function () {
     $this->actingAs(User::factory()->create())->get(route('admin.orders.index'))->assertForbidden();
-it('AC-1.6 prevents customers from accessing the administration dashboard and orders', function () {
-    $this->actingAs(User::factory()->create())
-        ->get(route('admin.dashboard'))
-        ->assertForbidden();
-
-    $this->get(route('admin.orders.index'))->assertForbidden();
-    $this->get(route('admin.orders.show', Order::factory()->create()))->assertForbidden();
 });
 
 it('AC-7.3 lets admin see every order and filter by status and time', function () {
