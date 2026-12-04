@@ -29,6 +29,17 @@ final class ProductImageStore
         };
 
         ob_start();
+<<<<<<< HEAD
+        match ($extension) {
+            'png' => imagepng($image, null, 6),
+            'webp' => imagewebp($image, null, 85),
+            default => imagejpeg($image, null, 85),
+        };
+        $encoded = ob_get_clean();
+        imagedestroy($image);
+
+        if ($encoded === false) {
+=======
 
         try {
             $encodedSuccessfully = match ($extension) {
@@ -43,14 +54,19 @@ final class ProductImageStore
         }
 
         if (! $encodedSuccessfully || $encoded === false || $encoded === '') {
+>>>>>>> origin/main
             throw ValidationException::withMessages(['file' => 'Gambar gagal diproses.']);
         }
 
         $path = "catalog/products/{$productId}/".Str::uuid().'.'.$extension;
+<<<<<<< HEAD
+        Storage::disk('public')->put($path, $encoded);
+=======
 
         if (! Storage::disk('public')->put($path, $encoded)) {
             throw ValidationException::withMessages(['file' => 'Gambar gagal disimpan. Coba unggah kembali.']);
         }
+>>>>>>> origin/main
 
         return $path;
     }

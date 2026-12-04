@@ -2,6 +2,19 @@
 
 namespace App\Modules\Catalog\Actions;
 
+<<<<<<< HEAD
+use App\Modules\Catalog\Domain\ProductVariant;
+use Illuminate\Support\Facades\DB;
+
+final class UpdateProductVariant
+{
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function handle(ProductVariant $variant, array $data): ProductVariant
+    {
+        return DB::transaction(function () use ($variant, $data): ProductVariant {
+=======
 use App\Models\User;
 use App\Modules\Catalog\Domain\ProductVariant;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +35,7 @@ final class UpdateProductVariant
             $variant = ProductVariant::query()->lockForUpdate()->findOrFail($variant->id);
             $before = $variant->only($variant->getFillable());
 
+>>>>>>> origin/main
             $variant->fill([
                 'sku' => $data['sku'],
                 'size' => $data['size'] ?? null,
@@ -31,10 +45,14 @@ final class UpdateProductVariant
                 'status' => $data['status'],
             ])->save();
 
+<<<<<<< HEAD
+            return $variant->refresh();
+=======
             $variant->refresh();
             $this->audit->record($actor, 'variant_updated', $variant->product, $before);
 
             return $variant;
+>>>>>>> origin/main
         });
     }
 }
