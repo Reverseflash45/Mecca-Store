@@ -2,6 +2,8 @@
 
 use App\Modules\Catalog\Http\Controllers\Admin\CategoryController;
 use App\Modules\Catalog\Http\Controllers\Admin\ProductController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductMediaController;
+use App\Modules\Catalog\Http\Controllers\Admin\ProductVariantController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
@@ -17,11 +19,23 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::resource('products', ProductController::class)->except(['show', 'destroy']);
         Route::patch('products/{product}/deactivate', [ProductController::class, 'deactivate'])
             ->name('products.deactivate');
-    });
-});
 
-Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {
-    Route::inertia('admin', 'dashboard')->name('admin.dashboard');
+        Route::get('products/{product}/manage', [ProductVariantController::class, 'index'])
+            ->name('products.manage');
+        Route::post('products/{product}/variants', [ProductVariantController::class, 'store'])
+            ->name('variants.store');
+        Route::put('products/{product}/variants/{variant}', [ProductVariantController::class, 'update'])
+            ->name('variants.update');
+        Route::patch('products/{product}/variants/{variant}/deactivate', [ProductVariantController::class, 'deactivate'])
+            ->name('variants.deactivate');
+
+        Route::post('products/{product}/media', [ProductMediaController::class, 'store'])
+            ->name('media.store');
+        Route::patch('products/{product}/media/reorder', [ProductMediaController::class, 'reorder'])
+            ->name('media.reorder');
+        Route::delete('products/{product}/media/{media}', [ProductMediaController::class, 'destroy'])
+            ->name('media.destroy');
+    });
 });
 
 Route::middleware(['auth', 'verified', 'can:access-admin'])->group(function () {

@@ -74,6 +74,17 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
                                                 Ubah
                                             </Link>
                                         </Button>
+                                        <Button
+                                            asChild
+                                            size="sm"
+                                            variant="outline"
+                                        >
+                                            <Link
+                                                href={`/admin/products/${product.id}/manage`}
+                                            >
+                                                Kelola varian
+                                            </Link>
+                                        </Button>
                                         {product.status === 'active' && (
                                             <Button
                                                 size="sm"
@@ -139,6 +150,17 @@ export default function ProductsIndex({ products }: { products: Product[] }) {
                                                         href={`/admin/products/${product.id}/edit`}
                                                     >
                                                         Ubah
+                                                    </Link>
+                                                </Button>
+                                                <Button
+                                                    asChild
+                                                    size="sm"
+                                                    variant="outline"
+                                                >
+                                                    <Link
+                                                        href={`/admin/products/${product.id}/manage`}
+                                                    >
+                                                        Kelola varian
                                                     </Link>
                                                 </Button>
                                                 {product.status ===
