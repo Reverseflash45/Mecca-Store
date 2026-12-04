@@ -3,12 +3,18 @@
 namespace App\Modules\Order\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Order\Contracts\OrderCancellations;
+use App\Modules\Order\Domain\Exceptions\InvalidOrderTransition;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderStatus;
 use App\Modules\Order\Http\Requests\AdminOrderIndexRequest;
+use App\Modules\Order\Http\Requests\CancelOrderRequest;
 use App\Modules\Order\Http\Resources\OrderResource;
 use App\Modules\Order\Http\Resources\OrderSummaryResource;
+use App\Modules\Order\Http\Support\OrderActors;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -58,10 +64,30 @@ class OrderController extends Controller
         ]);
     }
 
-    public function show(Order $order): Response
+    public function show(Request $request, Order $order): Response
     {
         return Inertia::render('admin/order/show', [
             'order' => (new OrderResource($order->load(['items', 'statusHistories'])))->resolve(),
+            'cancellation' => OrderActors::staffCancellation($request->user(), $order),
         ]);
+    }
+
+    /**
+     * Admin/owner membatalkan sesuai matriks; setelah shipped hanya owner lewat pengecualian (BRULE-08).
+     */
+    public function cancel(CancelOrderRequest $request, Order $order, OrderCancellations $cancellations): RedirectResponse
+    {
+        try {
+            $cancellations->cancel(
+                $order->id,
+                OrderActors::staff($request->user()),
+                $request->validated('reason'),
+                $request->boolean('owner_exception'),
+            );
+        } catch (InvalidOrderTransition $e) {
+            return back()->withErrors(['cancel' => $e->getMessage()]);
+        }
+
+        return to_route('admin.orders.show', $order)->with('success', 'Order dibatalkan.');
     }
 }
