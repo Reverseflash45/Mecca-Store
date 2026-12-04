@@ -36,16 +36,10 @@ class ProductPageController extends Controller
 
         $product->load(['category', 'media', 'variants' => fn ($query) => $query->active()->orderBy('id')]);
 
-        $variantIds = [];
-        $retailPrices = [];
-
-        foreach ($product->variants as $variant) {
-            $variantIds[] = $variant->id;
-            $retailPrices[$variant->id] = $variant->price_retail;
-        }
+        $variantIds = $product->variants->pluck('id')->all();
 
         $available = $stock->availableMany($variantIds);
-        $agent = $agentPrices->forViewer($retailPrices, $request->user());
+        $agent = $agentPrices->forViewer($variantIds, $request->user());
 
         // Agen level dengan visibilitas "status" hanya melihat tersedia/menipis/habis (PRD §12A).
         $activeAgent = $agents->activeAgent($request->user()?->id);
@@ -67,7 +61,7 @@ class ProductPageController extends Controller
             ];
 
             // Harga agen hanya ikut dikirim bila penampil berhak (AC-2.6).
-            if ($agent[$variant->id] !== null) {
+            if (($agent[$variant->id] ?? null) !== null) {
                 $row['agent_price'] = $agent[$variant->id];
             }
 
