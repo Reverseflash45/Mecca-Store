@@ -3,7 +3,7 @@
 namespace App\Modules\Order\Http\Support;
 
 use App\Models\User;
-use App\Modules\Identity\Domain\Role;
+use App\Modules\Identity\Domain\Enums\UserRole;
 use App\Modules\Order\Domain\Actor;
 use App\Modules\Order\Domain\Order;
 use App\Modules\Order\Domain\OrderStatus;
@@ -15,7 +15,7 @@ final class OrderActors
 {
     public static function staff(User $user): Actor
     {
-        return $user->role === Role::Owner ? Actor::owner($user->id) : Actor::admin($user->id);
+        return $user->role === UserRole::Owner ? Actor::owner($user->id) : Actor::admin($user->id);
     }
 
     public static function customerCanCancel(Order $order): bool
@@ -32,7 +32,7 @@ final class OrderActors
     {
         return [
             'allowed' => ! $order->status->isFinal() && ! $order->status->isAfterShipped(),
-            'owner_exception' => $user->role === Role::Owner && $order->status->isAfterShipped(),
+            'owner_exception' => $user->role === UserRole::Owner && $order->status->isAfterShipped(),
         ];
     }
 }
